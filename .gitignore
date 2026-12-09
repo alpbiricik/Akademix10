@@ -1,3 +1,10 @@
 
 __pycache__/
 *.pyc
+
+# Video files
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
