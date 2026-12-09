@@ -29,7 +29,7 @@ const roleNavigation: Record<UserRole, RoleNavigationItem[]> = {
     { title: "My Dashboard", shortTitle: "Dashboard", href: "/learner/dashboard", icon: Home },
     { title: "My Trainings", shortTitle: "Trainings", href: "/learner/trainings", icon: Layers },
     { title: "Training Session", shortTitle: "Session", href: "/learner/session/active", icon: PlayCircle },
-    { title: "My Report", shortTitle: "Report", href: "/learner/sessions/active/report", icon: ClipboardList },
+    { title: "My Reports", shortTitle: "Reports", href: "/learner/sessions/latest-report/report", icon: ClipboardList },
   ],
 
 };

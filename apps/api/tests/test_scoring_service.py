@@ -1,10 +1,13 @@
 import unittest
+import json
 from copy import deepcopy
+from unittest.mock import patch
 
-from app.schemas.dtos import DimensionScoreDTO, ProviderMetadataDTO, ProviderScoringResponseDTO
+from app.schemas.dtos import DimensionScoreDTO, ProviderMetadataDTO, ProviderRequestDTO, ProviderScoringResponseDTO
 from app.services import rubric_repository, scoring_repository, scoring_service, session_engine
 from app.services.ai_provider import MAX_QUERIES_PER_STATE
 from app.services.scoring_errors import AnswerGuardrailError, InvalidRubricError, MaxQueriesPerStateError, ProviderRetryExhaustedError
+from app.services.gemini_scoring_provider import GeminiScoringProvider
 from tests.fakes import mock_store
 from tests.fakes.providers import DeterministicScoringProvider as MockScoringProvider
 
@@ -48,6 +51,45 @@ class ScoringServiceTests(unittest.TestCase):
     def test_valid_rubric_validation(self):
         scoring_service.validate_rubric(self.rubric)
 
+    def test_gemini_payload_serializes_rubric_criteria(self):
+        request = ProviderRequestDTO(
+            sessionId=self.session.id,
+            stateId=self.state.id,
+            answerRef=f"{self.session.id}:{self.state.id}",
+            answerText=self.answer,
+            statePrompt=self.state.prompt,
+            rubric=self.rubric,
+            maxQueriesPerState=MAX_QUERIES_PER_STATE,
+        )
+
+        payload = GeminiScoringProvider(api_key="test-key")._payload(request)
+
+        json.dumps(payload)
+        criteria = payload["contents"][0]["parts"][0]["text"]
+        self.assertIn('"criteria": [{', criteria)
+
+    def test_authored_leadership_rubric_replaces_generic_sales_criteria(self):
+        authored = json.dumps({
+            "version": "2.0",
+            "dimensions": [{
+                "id": "psychological_safety",
+                "name": "Psikolojik güven",
+                "description": "Çalışanın konuşabildiği güvenli alan.",
+                "weight": 1.0,
+                "criteria": [{"id": "listen", "description": "Suçlamadan dinler."}],
+                "skillTags": ["Psikolojik Güven"],
+            }],
+        })
+        rubric = rubric_repository.get_rubric_for_state(
+            "leadership-template",
+            "leadership-state",
+            ["Psikolojik Güven"],
+            authored_rubric=authored,
+        )
+        self.assertEqual("2.0", rubric.version)
+        self.assertEqual(["psychological_safety"], [item.id for item in rubric.dimensions])
+        self.assertNotIn("customer", str(rubric.model_dump()).lower())
+
     def test_invalid_weights(self):
         rubric = deepcopy(self.rubric)
         rubric.dimensions[0].weight = 0.5
@@ -75,6 +117,53 @@ class ScoringServiceTests(unittest.TestCase):
         second = scoring_service.score_answer(self.session, self.state, self.answer, self.rubric, provider=self.provider)
         self.assertEqual(first.overallScore, second.overallScore)
         self.assertEqual(first.dimensionScores, second.dimensionScores)
+
+    def test_authored_choice_uses_answer_key_without_provider_call(self):
+        state = deepcopy(self.state)
+        state.title = "Authored choice"
+        state.interactionConfig = {
+            "kind": "choice",
+            "options": [{
+                "value": "B",
+                "label": "Listen first",
+                "evaluation": {
+                    "dimensionScores": {dimension.id: 80 for dimension in self.rubric.dimensions},
+                    "feedback": "The authored choice balances the expected behaviors.",
+                    "strengths": ["Uses the intended option"],
+                    "recommendedNextAction": "continue",
+                },
+            }],
+        }
+        with patch.object(scoring_service, "score_answer") as provider_score:
+            result = scoring_service.score_state_answer(self.session, state, "B: Listen first", self.rubric)
+        provider_score.assert_not_called()
+        self.assertEqual(80, result.overallScore)
+        self.assertEqual("authored_choice", result.evaluationMethod)
+        self.assertEqual("authored-choice-v1", result.providerMetadata.model)
+        self.assertEqual(state.title, result.stateTitle)
+
+    def test_legacy_choice_without_authored_evaluation_preserves_existing_scoring_path(self):
+        state = deepcopy(self.state)
+        state.interactionConfig = {
+            "kind": "choice",
+            "options": [{"value": "B", "label": "Listen first"}],
+        }
+        self.assertIsNone(scoring_service.score_authored_choice(self.session, state, "B: Listen first", self.rubric))
+
+    def test_unknown_choice_never_falls_back_to_provider(self):
+        state = deepcopy(self.state)
+        state.interactionConfig = {
+            "kind": "choice",
+            "options": [{
+                "value": "B",
+                "label": "Listen first",
+                "evaluation": {"dimensionScores": {dimension.id: 80 for dimension in self.rubric.dimensions}},
+            }],
+        }
+        with patch.object(scoring_service, "score_answer") as provider_score:
+            with self.assertRaises(AnswerGuardrailError):
+                scoring_service.score_state_answer(self.session, state, "Z: Unknown", self.rubric)
+        provider_score.assert_not_called()
 
     def test_malformed_provider_output_and_retry_limit(self):
         with self.assertRaises(ProviderRetryExhaustedError):

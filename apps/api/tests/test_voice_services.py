@@ -247,8 +247,12 @@ class VoiceServiceTests(unittest.IsolatedAsyncioTestCase):
             def read(self, _size):
                 return self._chunks.pop(0)
 
-        with patch("urllib.request.urlopen", return_value=FakeResponse()):
+        with patch("urllib.request.urlopen", return_value=FakeResponse()) as open_url:
             result = provider.synthesize(TextToSpeechRequestDTO(text="Merhaba", language="tr"))
+        sent_request = open_url.call_args.args[0]
+        sent_payload = __import__("json").loads(sent_request.data.decode("utf-8"))
+        self.assertNotIn("language_code", sent_request.full_url)
+        self.assertEqual("tr", sent_payload["language_code"])
         self.assertEqual(result.metadata.provider, "elevenlabs")
         self.assertEqual(result.metadata.model, "eleven_flash_v2_5")
         self.assertEqual(result.metadata.characterCount, 7)

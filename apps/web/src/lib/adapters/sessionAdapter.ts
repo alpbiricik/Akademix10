@@ -146,8 +146,8 @@ export function completeCurrentState(sessionId: string) {
   return updateSessionState(sessionId, { action: "complete" });
 }
 
-export function moveToNextStateById(sessionId: string) {
-  return updateSessionState(sessionId, { action: "next" });
+export function moveToNextStateById(sessionId: string, transition?: { selectedOption?: string; nextStateId?: string }) {
+  return updateSessionState(sessionId, { action: "next", ...transition });
 }
 
 export function moveToPreviousStateById(sessionId: string) {
@@ -161,8 +161,11 @@ export function getCurrentSessionState(sessionId: string) {
   return getSessionBundle(sessionId).then((bundle) => (bundle ? getCurrentState(bundle.session, bundle.states) : null));
 }
 
-export function restartLearnerSession() {
-  return apiPost<TrainingSession>("/api/learner/sessions/restart");
+export function restartLearnerSession(sessionId?: string) {
+  const path = sessionId
+    ? `/api/learner/sessions/${encodeURIComponent(sessionId)}/restart`
+    : "/api/learner/sessions/restart";
+  return apiPost<TrainingSession>(path);
 }
 
 export function cancelVoiceDelivery(sessionId: string, stateId: string) {

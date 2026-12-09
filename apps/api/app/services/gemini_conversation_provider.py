@@ -140,8 +140,50 @@ class GeminiConversationProvider:
     def _prompt(self, request: ConversationRequestDTO) -> str:
         context = [
             {"turnNumber": turn.turnNumber, "learner": turn.learnerText, "assistant": turn.assistantText}
-            for turn in request.temporaryContext[-3:]
+            for turn in request.temporaryContext
         ]
+        if request.turnNumber >= request.maxTurns:
+            required_behavior = (
+                f"Respond only in {request.language}. This is the final turn. Return action complete and write at most two short declarative sentences. "
+                "Briefly comment on the learner's answer, do not ask a question, do not use a question mark, and do not request another response. "
+                "End exactly with: Şimdi eğitimimize devam edelim."
+            )
+        else:
+            required_behavior = (
+                f"Respond only in {request.language}. If responseLanguage is tr, use natural Turkish for opening, follow-up, redirect, and closing text. "
+                "Ask at most one relevant follow-up unless the scenario should complete. Use action complete at or before maxTurns. "
+                "Whenever action is complete, write at most two short declarative sentences, do not ask for another response, and end exactly with: "
+                "Şimdi eğitimimize devam edelim."
+            )
+            if request.turnNumber == 0 and request.isTrainingOpening:
+                required_behavior += " This is the first AI interaction of the training."
+                if request.learnerName:
+                    required_behavior += " Address the learner naturally by learnerName exactly once before asking the opening question."
+            elif request.turnNumber == 0:
+                required_behavior += (
+                    " The training is already in progress. Do not greet the learner, say welcome, reintroduce yourself, or describe this as a new beginning. "
+                    "Use one brief transition into the current scenario, then ask the state-specific opening question."
+                )
+                if request.learnerName:
+                    required_behavior += (
+                        " Address the learner naturally by learnerName exactly once in that transition, for example: 'Alp, şimdi bu adıma geçelim.'"
+                    )
+        if request.turnNumber > 0:
+            if request.allowClarification:
+                required_behavior += (
+                    " Exception to the closing rules: if the current answer is evasive, vague or lacks requested detail, "
+                    "return action continue and reasonCode needs_detail with one focused clarification. "
+                    "If the question asks for a specific number of examples or takeaways, count distinct relevant items across "
+                    "answers to that question. If fewer were given, return action continue and reasonCode missing_examples, "
+                    "acknowledge the count and ask for only the missing number. Do not invent a requested count. "
+                    "Treat a short but adequate answer as sufficient. Do not provide a score."
+                )
+            else:
+                required_behavior += (
+                    " The one clarification has already been used. Accept whatever was shared, acknowledge any limited "
+                    "number of examples without asking for more, and do not repeat a clarification. "
+                    "Proceed with the next distinct authored question if needed and the turn budget allows."
+                )
         return json.dumps(
             {
                 "sessionId": request.sessionId,
@@ -156,12 +198,11 @@ class GeminiConversationProvider:
                 "allowedTopics": request.allowedTopics,
                 "conversationInstructions": request.conversationInstructions,
                 "completionGuidance": request.completionGuidance,
+                "learnerName": request.learnerName,
+                "isTrainingOpening": request.isTrainingOpening,
                 "temporaryContext": context,
                 "learnerTurn": request.sanitizedLearnerTurn,
-                "requiredBehavior": (
-                    f"Respond only in {request.language}. If responseLanguage is tr, use natural Turkish for opening, follow-up, redirect, and closing text. "
-                    "Ask at most one relevant follow-up unless the scenario should complete. Use action complete at or before maxTurns."
-                ),
+                "requiredBehavior": required_behavior,
             },
             ensure_ascii=True,
         )

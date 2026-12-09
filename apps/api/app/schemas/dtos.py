@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 Role = Literal["platform", "company", "learner"]
 TrainingStateType = Literal["intro", "video", "avatar", "live_avatar", "question", "roleplay", "reflection", "feedback", "final"]
-TrainingSessionStatus = Literal["not_started", "in_progress", "completed"]
+TrainingSessionStatus = Literal["not_started", "in_progress", "completed", "abandoned"]
 ScoringRecommendation = Literal["continue", "retry_state", "review_feedback", "complete_state"]
 ReportType = Literal["learner_session", "company_aggregate", "platform_aggregate"]
 ConversationAction = Literal["continue", "complete"]
@@ -88,6 +88,7 @@ class ConversationConfigDTO(BaseModel):
     allowedTopics: list[str] = Field(default_factory=list)
     completionGuidance: str = ""
     allowCoaching: bool = False
+    greetLearner: bool = False
 
 
 class TrainingStateDTO(BaseModel):
@@ -104,6 +105,9 @@ class TrainingStateDTO(BaseModel):
     skillTags: list[str]
     completionRule: Literal["viewed", "answered", "manual"]
     conversationConfig: ConversationConfigDTO | None = None
+    mediaUrl: str | None = None
+    navigationConfig: dict[str, Any] = Field(default_factory=dict)
+    interactionConfig: dict[str, Any] = Field(default_factory=dict)
 
 
 class SessionAnswerDTO(BaseModel):
@@ -206,6 +210,9 @@ class ConversationRequestDTO(BaseModel):
     temporaryContext: list[ConversationTurnDTO] = Field(default_factory=list)
     minTurns: int = 1
     maxTurns: int = 3
+    learnerName: str | None = Field(default=None, max_length=80)
+    isTrainingOpening: bool = False
+    allowClarification: bool = True
 
 
 class ConversationResultDTO(BaseModel):
@@ -335,7 +342,7 @@ class LiveAvatarSessionTokenResponseDTO(BaseModel):
     avatarId: str | None = None
     voiceId: str | None = None
     quality: str = "medium"
-    sessionTimeoutSec: int = 600
+    sessionTimeoutSec: int = 240
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -392,6 +399,9 @@ class StructuredScoringResultDTO(BaseModel):
     providerMetadata: ProviderMetadataDTO
     tokenCostMetadata: TokenCostMetadataDTO = Field(default_factory=TokenCostMetadataDTO)
     generatedAt: str
+    stateTitle: str | None = None
+    stateOrder: int | None = None
+    evaluationMethod: Literal["ai_rubric", "authored_choice"] = "ai_rubric"
 
 
 class ReportReferenceDTO(BaseModel):
@@ -441,6 +451,12 @@ class ReportProviderCostSummaryDTO(BaseModel):
     currency: str = "USD"
 
 
+class LearnerDevelopmentDTO(BaseModel):
+    summary: str
+    potential: str
+    actions: list[str]
+
+
 class LearnerSessionReportDTO(BaseModel):
     id: str
     schemaVersion: str = "1.0"
@@ -461,6 +477,7 @@ class LearnerSessionReportDTO(BaseModel):
     strengths: list[str]
     improvementAreas: list[str]
     recommendedNextActions: list[ScoringRecommendation]
+    development: LearnerDevelopmentDTO | None = None
     guardrailSummary: ReportGuardrailSummaryDTO
     coverage: ReportCoverageDTO
     rubricRefs: list[ReportReferenceDTO]
@@ -596,6 +613,8 @@ class EnrollmentDTO(BaseModel):
     assignmentId: str
     templateId: str
     moduleId: str
+    templateTitle: str = ""
+    moduleTitle: str = ""
     status: Literal["assigned", "in_progress", "completed", "expired"]
     assignedAt: str
     dueAt: str | None = None
@@ -613,3 +632,98 @@ class ReportDTO(BaseModel):
     improvementAreas: list[str]
     actionPlan: list[str]
     createdAt: str
+
+
+# Platform authoring contracts are intentionally separate from learner runtime
+# contracts.  A package is reviewed as a draft before it can create any active
+# training rows.
+class AuthoringIssueDTO(BaseModel):
+    code: str
+    severity: Literal["error", "warning"]
+    message: str
+    fileName: str | None = None
+
+
+class AuthoringTransitionDTO(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    targetDraftKey: str = Field(min_length=1, max_length=120)
+    when: dict[str, Any] = Field(default_factory=dict)
+
+
+class AuthoringStateDraftDTO(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    draftKey: str = Field(min_length=1, max_length=120)
+    order: int = Field(ge=1, le=500)
+    title: str = Field(min_length=1, max_length=240)
+    type: TrainingStateType
+    estimatedMin: int = Field(default=1, ge=0, le=480)
+    avatarEnabled: bool = False
+    avatarBudgetSec: int = Field(default=0, ge=0, le=3600)
+    prompt: str = Field(default="", max_length=20_000)
+    rubric: str = Field(default="", max_length=40_000)
+    skillTags: list[str] = Field(default_factory=list, max_length=32)
+    completionRule: Literal["viewed", "answered", "manual"] = "viewed"
+    mediaAssetKey: str | None = None
+    conversationConfig: ConversationConfigDTO | None = None
+    interactionConfig: dict[str, Any] = Field(default_factory=dict)
+    transitions: list[AuthoringTransitionDTO] = Field(default_factory=list)
+
+
+class AuthoringTemplateDraftDTO(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str | None = None
+    title: str = Field(min_length=1, max_length=240)
+    description: str = Field(default="", max_length=8_000)
+    category: str = Field(default="Leadership", min_length=1, max_length=120)
+    estimatedDurationMin: int = Field(default=1, ge=1, le=10_000)
+    skillTags: list[str] = Field(default_factory=list, max_length=64)
+    version: str = Field(default="1.0", min_length=1, max_length=40)
+
+
+class AuthoringModuleDraftDTO(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str | None = None
+    title: str = Field(min_length=1, max_length=240)
+    description: str = Field(default="", max_length=8_000)
+    durationMin: int = Field(default=1, ge=1, le=10_000)
+
+
+class AuthoringMediaAssetDTO(BaseModel):
+    assetKey: str = Field(min_length=1, max_length=180)
+    fileName: str = Field(min_length=1, max_length=500)
+    contentType: str = Field(min_length=1, max_length=120)
+    byteSize: int = Field(gt=0, le=4_000_000_000)
+    sha256: str = Field(min_length=32, max_length=128)
+    storagePath: str | None = None
+    uploadStatus: Literal["pending", "uploaded", "failed"] = "pending"
+
+
+class TrainingImportDTO(BaseModel):
+    importId: str
+    status: Literal["processing", "draft", "invalid", "published", "failed"]
+    template: AuthoringTemplateDraftDTO
+    module: AuthoringModuleDraftDTO
+    states: list[AuthoringStateDraftDTO] = Field(default_factory=list)
+    mediaAssets: list[AuthoringMediaAssetDTO] = Field(default_factory=list)
+    issues: list[AuthoringIssueDTO] = Field(default_factory=list)
+    canPublish: bool = False
+    processingStage: str | None = None
+    totalMediaCount: int = 0
+    uploadedMediaCount: int = 0
+
+
+class TrainingImportUpdateDTO(BaseModel):
+    """Fields a platform user may edit before publishing a generated draft."""
+
+    model_config = ConfigDict(extra="forbid")
+    template: AuthoringTemplateDraftDTO
+    module: AuthoringModuleDraftDTO
+    states: list[AuthoringStateDraftDTO]
+
+
+class CompanyTrainingAssignmentCreateDTO(BaseModel):
+    companyId: str
+    templateId: str
+    moduleId: str | None = None
+    startsAt: str | None = None
+    dueAt: str | None = None

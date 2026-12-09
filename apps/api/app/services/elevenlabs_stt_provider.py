@@ -40,6 +40,7 @@ class ElevenLabsSpeechToTextProvider:
         started = time.perf_counter()
         first_partial_ms: int | None = None
         final_ms: int | None = None
+        stream_started = False
         metadata = stt_metadata(self.provider_name, self.model, self.language)
         try:
             async with websockets.connect(self._url(), additional_headers={"xi-api-key": self._api_key}, close_timeout=2) as websocket:
@@ -55,8 +56,13 @@ class ElevenLabsSpeechToTextProvider:
                         event_type = event.get("message_type") or event.get("type")
                         elapsed_ms = int((time.perf_counter() - started) * 1000)
                         if event_type == "session_started":
+                            stream_started = True
                             yield SpeechToTextEventDTO(type="stream_started", metadata=metadata)
                             continue
+                        if event_type in {"final_transcript", "committed_transcript", "committed_transcript_with_timestamps"} and not str(event.get("text") or "").strip():
+                            code = "no_speech" if first_partial_ms is None else "empty_transcript"
+                            yield SpeechToTextEventDTO(type="error", metadata=stt_metadata(self.provider_name, self.model, self.language, error_code=code))
+                            break
                         mapped = self._map_transcript_event(event, elapsed_ms, first_partial_ms, final_ms)
                         if mapped:
                             if mapped.type == "partial_transcript":
@@ -74,7 +80,8 @@ class ElevenLabsSpeechToTextProvider:
                     sender.cancel()
                     await self._safe_close(websocket)
         except TimeoutError:
-            yield SpeechToTextEventDTO(type="error", metadata=stt_metadata(self.provider_name, self.model, self.language, error_code="timeout"))
+            code = "no_speech" if stream_started and first_partial_ms is None else "timeout"
+            yield SpeechToTextEventDTO(type="error", metadata=stt_metadata(self.provider_name, self.model, self.language, error_code=code))
         except Exception:
             yield SpeechToTextEventDTO(type="error", metadata=stt_metadata(self.provider_name, self.model, self.language, error_code="provider_error"))
         yield SpeechToTextEventDTO(type="stream_closed", metadata=metadata)

@@ -1,4 +1,5 @@
 import asyncio
+import json
 
 from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, ConfigDict, Field
@@ -63,11 +64,13 @@ from app.services.finalization_service import (
     finalize_session,
 )
 from app.services import rubric_repository
+from app.services import report_generation_service
 from app.services import scoring_service
 from app.services import session_engine
 from app.services.elevenlabs_stt_provider import ElevenLabsSTTConfigurationError, ElevenLabsSpeechToTextProvider
 from app.services.elevenlabs_tts_provider import ElevenLabsTextToSpeechProvider
 from app.services.text_to_speech_provider import TextToSpeechError
+from app.services.training_media_storage import TrainingMediaStorage, TrainingMediaStorageError, training_media_signed_url_ttl, training_media_storage
 
 from app.services.scoring_errors import AnswerGuardrailError, InvalidProviderOutputError, InvalidRubricError, MaxQueriesPerStateError, ProviderRetryExhaustedError
 from app.services.voice_turn_service import EmptyTranscriptError, VoiceTurnOrchestrator
@@ -90,7 +93,10 @@ def get_voice_metrics(session_id: str, principal: Principal = Depends(require_ro
 
 
 class StatePatchRequest(BaseModel):
-    action: str = "complete"
+    model_config = ConfigDict(extra="forbid")
+    action: Literal["complete", "next", "previous"] = "complete"
+    selectedOption: str | None = Field(default=None, min_length=1, max_length=512)
+    nextStateId: str | None = Field(default=None, min_length=1, max_length=128)
 
 
 class VoiceStateRequest(BaseModel):
@@ -164,16 +170,37 @@ class AnswerRequest(BaseModel):
     answerText: str
 
 
+class CreateSessionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    enrollmentId: str = Field(min_length=1, max_length=128)
+
+
 def _client(principal: Principal) -> SupabaseUserClient:
     if not principal.access_token:
         raise HTTPException(status_code=401, detail="Missing user access token.")
     return SupabaseUserClient(principal.access_token)
 
 
-def _load_session(client: SupabaseUserClient, session_id: str, principal: Principal | None = None) -> TrainingSessionDTO:
+def _load_session(
+    client: SupabaseUserClient,
+    session_id: str,
+    principal: Principal | None = None,
+    *,
+    allow_abandoned: bool = False,
+) -> TrainingSessionDTO:
     user_id = principal.user_id if principal else None
     rows = []
-    if session_id in ("active", "current", "default") and user_id:
+    if session_id == "latest-report" and user_id:
+        report_rows = client.select(
+            "reports",
+            f"select=session_id&learner_id=eq.{user_id}&order=generated_at.desc&limit=1",
+        )
+        if report_rows:
+            rows = client.select(
+                "training_sessions",
+                f"select=*&id=eq.{report_rows[0]['session_id']}&limit=1",
+            )
+    elif session_id in ("active", "current", "default") and user_id:
         rows = client.select("training_sessions", f"select=*&learner_id=eq.{user_id}&status=in.(in_progress,not_started)&order=started_at.desc&limit=1")
         if not rows:
             rows = client.select("training_sessions", f"select=*&learner_id=eq.{user_id}&order=started_at.desc&limit=1")
@@ -208,13 +235,42 @@ def _load_session(client: SupabaseUserClient, session_id: str, principal: Princi
         raise HTTPException(status_code=404, detail="Session not found.")
     real_session_id = rows[0]["id"]
     usage_rows = client.select("session_usage", f"select=*&session_id=eq.{real_session_id}&limit=1")
-    return session_from_row(rows[0], usage_from_row(usage_rows[0] if usage_rows else None))
+    session = session_from_row(rows[0], usage_from_row(usage_rows[0] if usage_rows else None))
+    if session.status == "abandoned" and not allow_abandoned:
+        raise HTTPException(
+            status_code=409,
+            detail={"code": "session_superseded", "message": "This training attempt was replaced by a newer attempt."},
+        )
+    return session
 
 
 def _load_session_data(client: SupabaseUserClient, session_id: str, principal: Principal | None = None) -> LearnerSessionDataDTO:
-    session = _load_session(client, session_id, principal)
+    session = _load_session(client, session_id, principal, allow_abandoned=True)
     state_rows = client.select("training_states", f"select=*&module_id=eq.{session.moduleId}&order=order_index.asc")
     states = [state_from_row(row) for row in state_rows]
+    media_storages: dict[tuple[str, str], TrainingMediaStorage] = {}
+    for state in states:
+        if not state.mediaUrl or "://" not in state.mediaUrl:
+            continue
+        scheme, _, location = state.mediaUrl.partition("://")
+        if scheme not in {"storage", "supabase", "r2"}:
+            continue
+        bucket, separator, object_path = location.partition("/")
+        if not separator or not bucket or not object_path:
+            raise HTTPException(status_code=502, detail={"code": "invalid_training_media", "message": "Training media location is invalid."})
+        try:
+            # _load_session has already enforced learner and tenant ownership.
+            # Supabase keeps using the learner JWT and RLS. R2 stays private;
+            # the backend issues a short-lived URL only after that authorization.
+            provider = "supabase" if scheme in {"storage", "supabase"} else "r2"
+            storage_key = (provider, bucket)
+            storage = media_storages.get(storage_key)
+            if storage is None:
+                storage = training_media_storage(provider=provider, supabase_client=client, bucket=bucket)
+                media_storages[storage_key] = storage
+            state.mediaUrl = storage.create_signed_url(object_path, expires_in=training_media_signed_url_ttl())
+        except (SupabaseRequestError, TrainingMediaStorageError) as error:
+            raise HTTPException(status_code=502, detail={"code": "training_media_unavailable", "message": "Training media could not be opened."}) from error
     module_rows = client.select("training_modules", f"select=*&id=eq.{session.moduleId}&limit=1")
     if not module_rows:
         raise HTTPException(status_code=404, detail="Training context not found.")
@@ -300,75 +356,120 @@ def _synthesize_turn_tts(session: TrainingSessionDTO, state: TrainingStateDTO, t
 from app.services.scoring_result_reader import read_scoring_results as _scoring_results_from_supabase
 
 
+def _enrich_scoring_results(
+    results: list[StructuredScoringResultDTO],
+    states: list[TrainingStateDTO],
+) -> list[StructuredScoringResultDTO]:
+    by_id = {state.id: state for state in states}
+    enriched = []
+    for result in results:
+        state = by_id.get(result.stateId)
+        dimensions = result.dimensionScores
+        if state and state.rubric:
+            try:
+                authored_dimensions = json.loads(state.rubric).get("dimensions") or []
+                authored_by_id = {
+                    str(authored.get("id")): authored
+                    for authored in authored_dimensions
+                    if isinstance(authored, dict) and authored.get("id")
+                }
+                dimensions = [
+                    dimension.model_copy(update={
+                        "name": str(authored_by_id[dimension.dimensionId].get("name") or dimension.name),
+                    }) if dimension.dimensionId in authored_by_id else dimension
+                    for dimension in dimensions
+                ]
+            except (AttributeError, TypeError, ValueError, json.JSONDecodeError):
+                pass
+        enriched.append(result.model_copy(update={
+            "stateTitle": state.title if state else None,
+            "stateOrder": state.order if state else None,
+            "dimensionScores": dimensions,
+        }))
+    return sorted(enriched, key=lambda item: (item.stateOrder if item.stateOrder is not None else 10_000, item.stateId))
+
+
 @router.get("/trainings", response_model=list[EnrollmentDTO])
 def get_learner_trainings(principal: Principal = Depends(require_role("learner"))) -> list[EnrollmentDTO]:
     client = _client(principal)
     rows = client.select("learner_enrollments", f"select=*,company_training_assignments(template_id)&learner_id=eq.{principal.user_id}&order=assigned_at.desc")
-    return [
-        enrollment_from_row({**row, "template_id": (row.get("company_training_assignments") or {}).get("template_id")})
-        for row in rows
-    ]
+    enrollments: list[EnrollmentDTO] = []
+    for row in rows:
+        template_id = (row.get("company_training_assignments") or {}).get("template_id")
+        modules = client.select("training_modules", f"select=title&id=eq.{row['module_id']}&limit=1")
+        templates = client.select("training_templates", f"select=title&id=eq.{template_id}&limit=1") if template_id else []
+        enrollments.append(enrollment_from_row({
+            **row,
+            "template_id": template_id,
+            "template_title": templates[0].get("title") if templates else "",
+            "module_title": modules[0].get("title") if modules else "",
+        }))
+    return enrollments
 
 
 @router.post("/sessions", response_model=TrainingSessionDTO)
-def create_session(principal: Principal = Depends(require_role("learner"))) -> TrainingSessionDTO:
+def create_session(body: CreateSessionRequest | None = None, principal: Principal = Depends(require_role("learner"))) -> TrainingSessionDTO:
     client = _client(principal)
-    existing = client.select("training_sessions", f"select=*&learner_id=eq.{principal.user_id}&order=started_at.desc&limit=1")
-    if existing:
-        return _load_session(client, existing[0]["id"], principal)
-    enrollments = client.select("learner_enrollments", f"select=*,company_training_assignments(template_id)&learner_id=eq.{principal.user_id}&status=in.(not_started,in_progress)&limit=1")
-    if not enrollments:
-        enrollments = client.select("learner_enrollments", f"select=*,company_training_assignments(template_id)&learner_id=eq.{principal.user_id}&order=assigned_at.desc&limit=1")
+    enrollment_filter = f"&id=eq.{body.enrollmentId}" if body else ""
+    enrollments = client.select(
+        "learner_enrollments",
+        f"select=id,status&learner_id=eq.{principal.user_id}{enrollment_filter}&status=in.(not_started,in_progress,completed)&order=assigned_at.desc&limit=1",
+    )
     if not enrollments:
         raise HTTPException(status_code=404, detail="Enrollment not found.")
-    enrollment = enrollments[0]
-    template_id = (enrollment.get("company_training_assignments") or {}).get("template_id")
-    if not template_id:
-        raise HTTPException(status_code=409, detail="Enrollment assignment is missing a template.")
-    states = client.select("training_states", f"select=id&module_id=eq.{enrollment['module_id']}&order=order_index.asc&limit=1")
-    if not states:
-        raise HTTPException(status_code=404, detail="Training states not found.")
-    created = client.insert(
-        "training_sessions",
-        {
-            "enrollment_id": enrollment["id"],
-            "module_id": enrollment["module_id"],
-            "template_id": template_id,
-            "learner_id": principal.user_id,
-            "company_id": enrollment["company_id"],
-            "current_state_id": states[0]["id"],
-            "status": "in_progress",
-        },
-    )
-    if not created:
-        raise HTTPException(status_code=502, detail="Session could not be created.")
-    return _load_session(client, created[0]["id"], principal)
+    try:
+        result = client.rpc("start_my_training_session", {"target_enrollment_id": enrollments[0]["id"]})
+    except SupabaseRequestError as error:
+        raise HTTPException(status_code=409, detail={"code": "session_start_failed", "message": str(error)}) from error
+    session_id = result[0] if isinstance(result, list) and result else result
+    if not isinstance(session_id, str):
+        raise HTTPException(status_code=502, detail={"code": "session_start_failed", "message": "Session start did not return a session id."})
+    return _load_session(client, session_id, principal)
 
 
 @router.post("/sessions/restart", response_model=TrainingSessionDTO)
 def restart_session(principal: Principal = Depends(require_role("learner"))) -> TrainingSessionDTO:
     client = _client(principal)
+    latest = client.select("training_sessions", f"select=*&learner_id=eq.{principal.user_id}&order=started_at.desc&limit=1")
+    if not latest:
+        raise HTTPException(status_code=404, detail="Session not found.")
+    session = _load_session(client, latest[0]["id"], principal)
+    return _restart_session(client, session, principal)
+
+
+@router.post("/sessions/{session_id}/restart", response_model=TrainingSessionDTO)
+def restart_specific_session(session_id: str, principal: Principal = Depends(require_role("learner"))) -> TrainingSessionDTO:
+    client = _client(principal)
+    session = _load_session(client, session_id, principal, allow_abandoned=True)
+    return _restart_session(client, session, principal)
+
+
+def _restart_session(client: SupabaseUserClient, session: TrainingSessionDTO, principal: Principal) -> TrainingSessionDTO:
     from app.services.conversation_cache import conversation_cache
     from app.services.finalization_cache import finalization_cache
     from app.services.avatar_delivery import deliveries
-    latest = client.select("training_sessions", f"select=id&learner_id=eq.{principal.user_id}&order=started_at.desc&limit=1")
-    if latest and finalization_cache.get(f"finalization:{latest[0]['id']}"):
+    if finalization_cache.get(f"finalization:{session.id}"):
         raise HTTPException(status_code=409, detail={"code": "evaluation_processing", "message": "Finish or retry the pending evaluation before restarting."})
     try:
-        result = client.rpc("restart_my_latest_training_session", {})
-    except Exception as error:
+        result = client.rpc("restart_my_training_session", {"target_session_id": session.id})
+    except SupabaseRequestError as error:
         raise HTTPException(status_code=502, detail={"code": "session_restart_failed", "message": str(error)}) from error
     session_id = result[0] if isinstance(result, list) and result else result
     if not isinstance(session_id, str):
         raise HTTPException(status_code=502, detail={"code": "session_restart_failed", "message": "Restart did not return a session id."})
-    session = _load_session(client, session_id, principal)
-    conversation_cache.delete_prefix(f"conversation:{session.id}:")
+    restarted = _load_session(client, session_id, principal)
     from app.services.avatar_delivery import cancel_deliveries
-    cancel_deliveries(session.id)
     from app.services.prepared_opening import cancel_prepared_openings
-    cancel_prepared_openings(session.id)
-    deliveries.delete_prefix(f"delivery:{session.id}:")
-    return session
+    from app.services.voice_poc_metrics import voice_poc_metrics
+    from app.services.scoring_repository import reset_session_scoring_store
+    for scoped_session_id in {session.id, restarted.id}:
+        conversation_cache.delete_prefix(f"conversation:{scoped_session_id}:")
+        cancel_deliveries(scoped_session_id)
+        cancel_prepared_openings(scoped_session_id)
+        deliveries.delete_prefix(f"delivery:{scoped_session_id}:")
+        voice_poc_metrics.reset_session(scoped_session_id)
+        reset_session_scoring_store(scoped_session_id)
+    return restarted
 
 
 @router.get("/sessions/{session_id}", response_model=LearnerSessionDataDTO)
@@ -382,7 +483,18 @@ def patch_session_state(session_id: str, body: StatePatchRequest, principal: Pri
     session = _load_session(client, session_id, principal)
     states = [state_from_row(row) for row in client.select("training_states", f"select=*&module_id=eq.{session.moduleId}&order=order_index.asc")]
     if body.action == "next":
-        state = session_engine.get_next_state(session, states)
+        try:
+            state = session_engine.resolve_next_state(
+                session,
+                states,
+                selected_option=body.selectedOption,
+                requested_state_id=body.nextStateId,
+            )
+        except ValueError as error:
+            raise HTTPException(
+                status_code=422,
+                detail={"code": "invalid_state_transition", "message": str(error)},
+            ) from error
         payload = {"current_state_id": state.id} if state else {}
     elif body.action == "previous":
         state = session_engine.get_previous_state(session, states)
@@ -450,6 +562,8 @@ def prepare_voice_opening(session_id: str, body: VoiceStateRequest, principal: P
     session = _load_session(client, session_id, principal)
     state = _session_state(client, session, body.stateId)
     try:
+        if principal.full_name:
+            return prepare_opening(session, state, learner_name=principal.full_name)
         return prepare_opening(session, state)
     except ConversationStateError as error:
         raise HTTPException(status_code=409, detail={"code": error.code, "message": str(error)}) from None
@@ -470,7 +584,7 @@ def start_voice_opening(session_id: str, body: ConversationTurnRequestDTO, princ
     try:
         if body.textOnly:
             from app.schemas.dtos import TextToSpeechMetadataDTO, VoiceTurnMetricsDTO
-            result = conversation_service.start_training_conversation(session, state)
+            result = conversation_service.start_training_conversation(session, state, learner_name=principal.full_name)
             return VoiceOpeningResultDTO(
                 stateId=state.id, assistantText=result.assistantText,
                 conversationProviderMetadata=result.providerMetadata,
@@ -481,7 +595,7 @@ def start_voice_opening(session_id: str, body: ConversationTurnRequestDTO, princ
         if body.preparedOpeningId:
             from app.services.prepared_opening import consume_prepared_opening
             return consume_prepared_opening(session, state, body.preparedOpeningId)
-        return VoiceTurnOrchestrator(session, state).start_opening()
+        return VoiceTurnOrchestrator(session, state, learner_name=principal.full_name).start_opening()
     except ConversationStateError as error:
         raise HTTPException(status_code=409, detail={"code": error.code, "message": str(error)}) from error
     except ConversationProviderConfigurationError as error:
@@ -636,6 +750,13 @@ async def stream_voice_turn(websocket: WebSocket, session_id: str) -> None:
                         client.patch("training_sessions", f"id=eq.{session.id}", {"completed_state_ids": list(completed)})
                     await websocket.send_json({"type": "voice_turn_result", "result": result.model_dump()})
             elif event.type == "error":
+                if event.metadata.errorCode == "no_speech":
+                    prompt = await asyncio.to_thread(orchestrator.prompt_after_silence)
+                    await websocket.send_json({
+                        "type": "voice_no_speech",
+                        "result": prompt.model_dump() if prompt else None,
+                    })
+                    break
                 await websocket.send_json({"type": "error", "code": event.metadata.errorCode or "voice_stream_error"})
             else:
                 await websocket.send_json({"type": event.type, "metadata": event.metadata.model_dump()})
@@ -685,59 +806,71 @@ def finalize_learner_session(session_id: str, body: FinalizeRequestDTO, principa
 @router.get("/sessions/{session_id}/scoring-results", response_model=list[StructuredScoringResultDTO])
 def get_session_scoring_results(session_id: str, principal: Principal = Depends(require_role("learner"))) -> list[StructuredScoringResultDTO]:
     client = _client(principal)
-    session = _load_session(client, session_id, principal)
-    return _scoring_results_from_supabase(client, session.id)
+    session = _load_session(client, session_id, principal, allow_abandoned=True)
+    states = [state_from_row(row) for row in client.select("training_states", f"select=*&module_id=eq.{session.moduleId}&order=order_index.asc")]
+    return _enrich_scoring_results(_scoring_results_from_supabase(client, session.id), states)
 
 
 @router.get("/sessions/{session_id}/report", response_model=LearnerSessionReportDTO)
 def get_session_structured_report(session_id: str, principal: Principal = Depends(require_role("learner"))) -> LearnerSessionReportDTO:
     client = _client(principal)
-    session = _load_session(client, session_id, principal)
+    session = _load_session(client, session_id, principal, allow_abandoned=True)
     reports = client.select("reports", f"select=*&session_id=eq.{session.id}&limit=1")
     if not reports:
         raise HTTPException(status_code=404, detail="Report not found.")
-    report = reports[0]
-    from app.schemas.dtos import (
-        ReportCoverageDTO,
-        ReportGuardrailSummaryDTO,
-        ReportProviderCostSummaryDTO,
-        ReportReferenceDTO,
-        ReportSkillSummaryDTO,
+    persisted_report = reports[0]
+    state_rows = client.select("training_states", f"select=*&module_id=eq.{session.moduleId}&order=order_index.asc")
+    states = [state_from_row(row) for row in state_rows]
+    module_rows = client.select("training_modules", f"select=*&id=eq.{session.moduleId}&limit=1")
+    template_rows = client.select("training_templates", f"select=*&id=eq.{session.templateId}&limit=1")
+    if not module_rows:
+        raise HTTPException(status_code=404, detail="Training definition not found.")
+    module = module_from_row(module_rows[0], [state.id for state in states])
+    template = template_from_row(template_rows[0]) if template_rows else TrainingTemplateDTO(
+        id=session.templateId,
+        title=module.title,
+        description=module.description,
+        category="",
+        estimatedDurationMin=module.durationMin,
+        defaultStateCount=len(states),
+        skillTags=module.skillTags,
+        status="active",
+        createdBy="",
+        version="1.0",
+        avatarPolicy=AvatarPolicyDTO(activeTargetMin=0, openCloseTarget=0, bufferedBillableMin=0, safeBudgetUsd=0),
     )
-
-    skill_summaries = [
-        ReportSkillSummaryDTO(skill=item.get("skill", ""), averageScore=item.get("score"), averageDelta=item.get("delta", 0), resultCount=1)
-        for item in report.get("skill_summary") or []
+    scoring_results = _enrich_scoring_results(_scoring_results_from_supabase(client, session.id), states)
+    generated = report_generation_service.generate_learner_session_report(session, states, scoring_results, template, module)
+    action_plan = [
+        item
+        for item in persisted_report.get("action_plan") or []
+        if item in {"continue", "retry_state", "review_feedback", "complete_state"}
     ]
-    return LearnerSessionReportDTO(
-        id=report["id"],
-        sourceScoringSchemaVersions=["1.0"],
-        generatedAt=report.get("generated_at") or "",
-        sessionId=session.id,
-        learner=ReportReferenceDTO(id=session.userId),
-        company=ReportReferenceDTO(id=session.companyId),
-        trainingTemplate=ReportReferenceDTO(id=session.templateId),
-        trainingModule=ReportReferenceDTO(id=session.moduleId),
-        sessionStatus=session.status,
-        completedAt=session.completedAt,
-        evaluatedStateCount=len(skill_summaries),
-        overallScore=report.get("overall_score"),
-        dimensionSummaries=[],
-        skillSummaries=skill_summaries,
-        strengths=report.get("strengths") or [],
-        improvementAreas=report.get("improvement_areas") or [],
-        recommendedNextActions=[],
-        guardrailSummary=ReportGuardrailSummaryDTO(),
-        coverage=ReportCoverageDTO(evaluatedStateCount=len(skill_summaries), scoredSessionCount=1, totalSessionCount=1, scoringCoverage=1),
-        rubricRefs=[],
-        providerCostSummary=ReportProviderCostSummaryDTO(),
+    usage_rows = client.select(
+        "session_usage",
+        f"select=input_tokens,output_tokens,estimated_llm_cost_usd&session_id=eq.{session.id}&limit=1",
     )
+    usage = usage_rows[0] if usage_rows else {}
+    provider_cost = generated.providerCostSummary.model_copy(update={
+        "inputTokens": int(usage.get("input_tokens") or generated.providerCostSummary.inputTokens),
+        "outputTokens": int(usage.get("output_tokens") or generated.providerCostSummary.outputTokens),
+        "estimatedCostUsd": float(usage.get("estimated_llm_cost_usd") or generated.providerCostSummary.estimatedCostUsd),
+    })
+    return generated.model_copy(update={
+        "id": persisted_report["id"],
+        "generatedAt": persisted_report.get("generated_at") or generated.generatedAt,
+        "overallScore": persisted_report.get("overall_score", generated.overallScore),
+        "strengths": persisted_report.get("strengths") or generated.strengths,
+        "improvementAreas": persisted_report.get("improvement_areas") or generated.improvementAreas,
+        "recommendedNextActions": action_plan or generated.recommendedNextActions,
+        "providerCostSummary": provider_cost,
+    })
 
 
 @router.get("/sessions/{session_id}/scoring/{state_id}", response_model=StructuredScoringResultDTO)
 def get_scoring_result(session_id: str, state_id: str, principal: Principal = Depends(require_role("learner"))) -> StructuredScoringResultDTO:
     client = _client(principal)
-    session = _load_session(client, session_id, principal)
+    session = _load_session(client, session_id, principal, allow_abandoned=True)
     result = next((item for item in _scoring_results_from_supabase(client, session.id) if item.stateId == state_id), None)
     if not result:
         raise HTTPException(status_code=404, detail="Scoring result not found.")
@@ -748,7 +881,7 @@ def get_scoring_result(session_id: str, state_id: str, principal: Principal = De
 def get_report(session_id: str, principal: Principal = Depends(require_role("learner"))) -> ReportDTO:
     client = _client(principal)
     from app.db.supabase_mappers import report_from_row
-    session = _load_session(client, session_id, principal)
+    session = _load_session(client, session_id, principal, allow_abandoned=True)
     rows = client.select("reports", f"select=*&session_id=eq.{session.id}&limit=1")
     if not rows:
         raise HTTPException(status_code=404, detail="Report not found.")

@@ -121,7 +121,7 @@ class DeterministicLiveAvatarProvider:
             avatarId=self.avatar_id,
             voiceId=self.voice_id,
             quality="medium",
-            sessionTimeoutSec=600,
+            sessionTimeoutSec=240,
             metadata={"avatarSessionId": f"test-avatar-session-{state_id}", "livekitUrl": "wss://test.livekit.local", "livekitClientToken": "test-livekit-token"},
         )
 

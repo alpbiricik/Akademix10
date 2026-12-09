@@ -5,11 +5,13 @@ from pydantic import ValidationError
 from app.schemas.dtos import (
     DimensionScoreDTO,
     GuardrailFlagDTO,
+    ProviderMetadataDTO,
     ProviderRequestDTO,
     ProviderScoringResponseDTO,
     RubricDTO,
     SkillImpactDTO,
     StructuredScoringResultDTO,
+    TokenCostMetadataDTO,
     TrainingSessionDTO,
     TrainingStateDTO,
 )
@@ -161,3 +163,92 @@ def score_answer(
         generatedAt=now_iso(),
     )
     return scoring_repository.save_scoring_result(result)
+
+
+def score_authored_choice(
+    session: TrainingSessionDTO,
+    state: TrainingStateDTO,
+    answer_text: str,
+    rubric: RubricDTO,
+) -> StructuredScoringResultDTO | None:
+    """Score a choice from its authored answer key without an LLM call."""
+    interaction = state.interactionConfig or {}
+    if interaction.get("kind") not in {"choice", "video_choice_overlay"}:
+        return None
+    validate_rubric(rubric)
+    selected_value = answer_text.split(":", 1)[0].strip()
+    option = next(
+        (
+            item
+            for item in interaction.get("options", [])
+            if isinstance(item, dict) and str(item.get("value", "")).strip() == selected_value
+        ),
+        None,
+    )
+    if option is None:
+        raise AnswerGuardrailError("Selected choice does not exist in the authored state configuration.")
+    evaluation = option.get("evaluation") if isinstance(option, dict) else None
+    if not isinstance(evaluation, dict):
+        # Legacy published trainings predate authored choice keys. Preserve
+        # their existing rubric-LLM path; archive validation requires keys for
+        # every newly generated or updated choice state.
+        return None
+    raw_scores = evaluation.get("dimensionScores") or {}
+    fallback_score = evaluation.get("score")
+    dimensions: list[DimensionScoreDTO] = []
+    for dimension in rubric.dimensions:
+        raw = raw_scores.get(dimension.id, fallback_score) if isinstance(raw_scores, dict) else fallback_score
+        try:
+            score = float(raw)
+        except (TypeError, ValueError):
+            raise InvalidRubricError(f"Choice evaluation is missing a valid score for {dimension.id}.")
+        if score < dimension.minScore or score > dimension.maxScore:
+            raise InvalidRubricError(f"Choice evaluation score for {dimension.id} is out of range.")
+        dimensions.append(
+            DimensionScoreDTO(
+                dimensionId=dimension.id,
+                name=dimension.name,
+                score=score,
+                rationale=str(evaluation.get("rationale") or "Önceden tanımlanmış seçenek anahtarına göre değerlendirildi."),
+            )
+        )
+    result = StructuredScoringResultDTO(
+        sessionId=session.id,
+        stateId=state.id,
+        answerRef=f"{session.id}:{state.id}:authored-choice",
+        rubricId=rubric.id,
+        rubricVersion=rubric.version,
+        overallScore=calculate_overall_score(rubric, dimensions),
+        dimensionScores=dimensions,
+        conciseLearnerFeedback=str(evaluation.get("feedback") or "Seçimin eğitim için tanımlanan yanıt anahtarına göre değerlendirildi."),
+        strengths=[str(item) for item in evaluation.get("strengths", []) if str(item).strip()],
+        improvementAreas=[str(item) for item in evaluation.get("improvementAreas", []) if str(item).strip()],
+        recommendedNextAction=(
+            evaluation.get("recommendedNextAction")
+            if evaluation.get("recommendedNextAction") in {"continue", "retry_state", "review_feedback", "complete_state"}
+            else "continue"
+        ),
+        skillImpacts=calculate_skill_impacts(rubric, dimensions, session),
+        guardrailFlags=[],
+        providerMetadata=ProviderMetadataDTO(provider="system", model="authored-choice-v1", latencyMs=0),
+        tokenCostMetadata=TokenCostMetadataDTO(),
+        generatedAt=now_iso(),
+        stateTitle=state.title,
+        stateOrder=state.order,
+        evaluationMethod="authored_choice",
+    )
+    return scoring_repository.save_scoring_result(result)
+
+
+def score_state_answer(
+    session: TrainingSessionDTO,
+    state: TrainingStateDTO,
+    answer_text: str,
+    rubric: RubricDTO,
+    **kwargs,
+) -> StructuredScoringResultDTO:
+    authored_choice = score_authored_choice(session, state, answer_text, rubric)
+    if authored_choice is not None:
+        return authored_choice
+    result = score_answer(session, state, answer_text, rubric, **kwargs)
+    return result.model_copy(update={"stateTitle": state.title, "stateOrder": state.order, "evaluationMethod": "ai_rubric"})

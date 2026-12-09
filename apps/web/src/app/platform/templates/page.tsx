@@ -7,6 +7,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { TrainingPackageImporter } from "@/components/platform/training-package-importer";
 import { getPlatformTemplates } from "@/lib/adapters/platformAdapter";
 
 type PlatformTemplates = Awaited<ReturnType<typeof getPlatformTemplates>>;
@@ -15,6 +16,7 @@ export default function PlatformTemplatesPage() {
   const [templates, setTemplates] = useState<PlatformTemplates>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -34,7 +36,7 @@ export default function PlatformTemplatesPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   return (
     <AppShell>
@@ -47,11 +49,19 @@ export default function PlatformTemplatesPage() {
                 <h1 className="mt-2 text-3xl font-semibold">Training template library</h1>
                 <p className="mt-2 max-w-3xl text-slate-600">Platform creates and configures reusable training products before assigning them to customer companies.</p>
               </div>
-              <Button type="button" className="bg-slate-950 text-white hover:bg-slate-800">
+              <Button
+                type="button"
+                onClick={() => document.getElementById("training-package-import")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                className="bg-slate-950 text-white hover:bg-slate-800"
+              >
                 <PlusCircle className="h-4 w-4" />
-                Create Template
+                Paketten eğitim oluştur
               </Button>
             </div>
+          </section>
+
+          <section id="training-package-import" className="scroll-mt-4">
+            <TrainingPackageImporter onPublished={() => setReloadKey((value) => value + 1)} />
           </section>
 
           {loading ? (
@@ -79,7 +89,7 @@ export default function PlatformTemplatesPage() {
                   <CardContent className="space-y-4">
                     <p className="text-sm leading-6 text-slate-600">{template.description}</p>
                     <div className="flex flex-wrap gap-2">
-                      {["Videos", "21-state flow", "LiveAvatar instructions", "Prompts", "Rubrics", "Skill tags"].map((item) => (
+                      {[`${template.defaultStateCount} state`, "Video akışı", "AI yönergeleri", "Promptlar", "Rubrikler", "Yetkinlik etiketleri"].map((item) => (
                         <Badge key={item} variant="outline">{item}</Badge>
                       ))}
                     </div>

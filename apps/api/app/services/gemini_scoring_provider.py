@@ -73,7 +73,7 @@ class GeminiScoringProvider:
                 "name": dimension.name,
                 "minScore": dimension.minScore,
                 "maxScore": dimension.maxScore,
-                "criteria": dimension.criteria,
+                "criteria": [criterion.model_dump(mode="json") for criterion in dimension.criteria],
                 "skillTags": dimension.skillTags,
             }
             for dimension in request.rubric.dimensions

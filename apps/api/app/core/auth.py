@@ -13,6 +13,7 @@ class Principal:
     role: Role
     company_id: str | None = None
     access_token: str | None = None
+    full_name: str = ""
 
 
 def get_current_principal(
@@ -41,7 +42,13 @@ def get_current_principal(
             if not memberships:
                 raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Active company membership not found.")
             company_id = memberships[0]["company_id"]
-        return Principal(user_id=user_id, role=role, company_id=company_id, access_token=token)  # type: ignore[arg-type]
+        return Principal(
+            user_id=user_id,
+            role=role,
+            company_id=company_id,
+            access_token=token,
+            full_name=str(profile.get("full_name") or ""),
+        )  # type: ignore[arg-type]
     except SupabaseRequestError as error:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED if error.status_code in {401, 403} else status.HTTP_502_BAD_GATEWAY, detail="Authentication failed.") from error
 

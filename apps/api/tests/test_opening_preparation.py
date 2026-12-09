@@ -17,8 +17,10 @@ class PCMProvider:
     provider_name = "test"
     def __init__(self):
         self.calls = 0
+        self.last_text = None
     def synthesize(self, request):
         self.calls += 1
+        self.last_text = request.text
         return TextToSpeechResultDTO(pcmAudioBytes=b"00" * 240, textFallback=request.text,
             metadata=TextToSpeechMetadataDTO(provider="test", model="test", voice="test", language="tr", characterCount=len(request.text)))
 
@@ -27,6 +29,7 @@ class PreparationTests(unittest.TestCase):
     def setUp(self):
         self.session = deepcopy(mock_store.demo_session)
         self.state = deepcopy(next(s for s in mock_store.training_states if s.type == "roleplay"))
+        self.state.conversationConfig.greetLearner = True
         self.session.currentStateId = self.state.id
         self.cache = InMemoryConversationCache()
         self.addCleanup(self.cache.close)
@@ -49,6 +52,18 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual(self.tts.calls, 1)
         send.assert_called_once()
         self.assertIsNone(first.tts.pcmAudioBytes)
+
+    def test_prepared_opening_personalizes_text_before_tts(self):
+        result = service.prepare_opening(
+            self.session,
+            self.state,
+            self.conversation,
+            self.tts,
+            self.cache,
+            learner_name="Deniz Kaya",
+        )
+        self.assertIn("Deniz", result["assistantText"])
+        self.assertEqual(self.tts.last_text, result["assistantText"])
 
     def test_consume_requires_matching_id_and_active_avatar(self):
         prepared = self.prepare()

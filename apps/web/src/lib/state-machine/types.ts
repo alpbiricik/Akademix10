@@ -78,6 +78,19 @@ export interface TrainingState {
   rubric: string;
   skillTags: string[];
   completionRule: "viewed" | "answered" | "manual";
+  mediaUrl?: string | null;
+  navigationConfig?: {
+    defaultNextStateId?: string | null;
+    optionNextStateIds?: Record<string, string>;
+  } | null;
+  interactionConfig?: {
+    kind?: "choice" | "video_choice_overlay" | "text";
+    prompt?: string | null;
+    options?: Array<{ value: string; label: string }>;
+    overlayAtSec?: number | null;
+    requireAnswer?: boolean;
+    [key: string]: unknown;
+  } | null;
   conversationConfig?: {
     minTurns: number;
     maxTurns: number;
@@ -88,10 +101,11 @@ export interface TrainingState {
     allowedTopics: string[];
     completionGuidance: string;
     allowCoaching: boolean;
+    greetLearner?: boolean;
   } | null;
 }
 
-export type TrainingSessionStatus = "not_started" | "in_progress" | "completed";
+export type TrainingSessionStatus = "not_started" | "in_progress" | "completed" | "abandoned";
 
 export interface SessionAnswer {
   stateId: string;

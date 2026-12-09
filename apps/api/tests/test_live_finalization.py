@@ -1,5 +1,6 @@
 import threading
 import unittest
+import json
 from copy import deepcopy
 from unittest.mock import MagicMock, patch
 
@@ -20,6 +21,12 @@ class LiveFinalizationTests(unittest.TestCase):
         self.session = deepcopy(mock_store.demo_session)
         self.state = deepcopy(next(s for s in mock_store.training_states if s.type == "roleplay"))
         self.state.completionRule = "answered"
+        self.final_state = deepcopy(mock_store.training_states[-1])
+        self.final_state.id = "live-final-state"
+        self.final_state.order = self.state.order + 1
+        self.final_state.type = "final"
+        self.final_state.completionRule = "manual"
+        self.final_state.navigationConfig = {}
         self.session.currentStateId = self.state.id
         self.principal = Principal(user_id=self.session.userId, role="learner", company_id=self.session.companyId, access_token="test")
         self.body = FinalizeRequestDTO(idempotencyKey="live-final-test", answers=[])
@@ -29,7 +36,7 @@ class LiveFinalizationTests(unittest.TestCase):
         self.patches = [
             patch.object(service, "SupabaseUserClient", return_value=self.client),
             patch.object(service, "_load_session", return_value=self.session),
-            patch.object(service, "_load_states", return_value=[self.state]),
+            patch.object(service, "_load_states", return_value=[self.state, self.final_state]),
         ]
         for p in self.patches:
             p.start()
@@ -132,3 +139,84 @@ class LiveFinalizationTests(unittest.TestCase):
         finalization_cache.claim(f"finalization:{self.session.id}", {"key": "another", "fingerprint": service._fingerprint(self.body)}, 300)
         with self.assertRaises(FinalizationConflictError):
             service.finalize_session(self.session.id, self.body, self.principal)
+
+    def test_authored_branch_path_is_scored_once_and_persisted(self):
+        authored_rubric = json.dumps({
+            "version": "1.0",
+            "dimensions": [{
+                "id": "psychological_safety",
+                "name": "Psikolojik güven",
+                "description": "Yanıt güven oluşturan liderlik davranışı gösterir.",
+                "weight": 1.0,
+                "criteria": [{"id": "safe-response", "description": "Katılımcı durumu açık ve saygılı biçimde ele alır."}],
+                "skillTags": ["Güven Oluşturan Liderlik"],
+            }],
+        }, ensure_ascii=False)
+        choice = deepcopy(self.state)
+        choice.id = "choice"
+        choice.order = 1
+        choice.type = "question"
+        choice.avatarEnabled = False
+        choice.rubric = authored_rubric
+        choice.interactionConfig = {"kind": "choice", "options": [
+            {"value": "A", "label": "Önce çalışanı dinler ve etkisini anlamaya çalışırım."},
+            {"value": "B", "label": "Konuyu daha sonra ele alırım."},
+        ]}
+        choice.navigationConfig = {"optionNextStateIds": {"A": "branch-a", "B": "branch-b"}}
+        branch_a = deepcopy(choice)
+        branch_a.id = "branch-a"
+        branch_a.order = 2
+        branch_a.type = "video"
+        branch_a.completionRule = "viewed"
+        branch_a.rubric = ""
+        branch_a.interactionConfig = {}
+        branch_a.navigationConfig = {"defaultNextStateId": "reflection"}
+        branch_b = deepcopy(branch_a)
+        branch_b.id = "branch-b"
+        branch_b.order = 3
+        reflection = deepcopy(choice)
+        reflection.id = "reflection"
+        reflection.order = 4
+        reflection.interactionConfig = {}
+        reflection.navigationConfig = {"defaultNextStateId": "final"}
+        final = deepcopy(branch_a)
+        final.id = "final"
+        final.order = 5
+        final.type = "final"
+        final.completionRule = "manual"
+        final.navigationConfig = {}
+        states = [choice, branch_a, branch_b, reflection, final]
+        body = FinalizeRequestDTO(
+            idempotencyKey="authored-branch-finalization",
+            answers=[
+                service.FinalizeAnswerDTO(stateId="choice", answerText="A"),
+                service.FinalizeAnswerDTO(stateId="reflection", answerText="Çalışanı dinler, etkisini netleştirir ve birlikte takip adımı belirlerim."),
+            ],
+        )
+        real_score = scoring_service.score_answer
+        seen: list[tuple[str, str, list[str]]] = []
+
+        def deterministic_score(session, state, answer, rubric, **kwargs):
+            seen.append((state.id, answer, [dimension.id for dimension in rubric.dimensions]))
+            return real_score(
+                session,
+                state,
+                answer,
+                rubric,
+                provider=DeterministicScoringProvider(),
+                enforce_query_limit=False,
+                max_answer_chars=service.DEFAULT_MAX_FINALIZE_ANSWER_CHARS,
+            )
+
+        with patch.object(service, "_load_states", return_value=states), patch.object(
+            service.scoring_service, "score_answer", side_effect=deterministic_score
+        ):
+            result = service.finalize_session(self.session.id, body, self.principal)
+
+        self.assertEqual("completed", result.status)
+        self.assertEqual(["choice", "reflection"], [item[0] for item in seen])
+        self.assertEqual("A: Önce çalışanı dinler ve etkisini anlamaya çalışırım.", seen[0][1])
+        self.assertTrue(all(item[2] == ["psychological_safety"] for item in seen))
+        self.assertNotIn("branch-b", [item[0] for item in seen])
+        finalize_calls = [call for call in self.client.rpc.call_args_list if call.args[0] == "finalize_session_evaluation"]
+        self.assertEqual(1, len(finalize_calls))

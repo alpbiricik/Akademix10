@@ -75,6 +75,19 @@ export interface TrainingStateDTO {
   rubric: string;
   skillTags: string[];
   completionRule: "viewed" | "answered" | "manual";
+  mediaUrl?: string | null;
+  navigationConfig?: {
+    defaultNextStateId?: string | null;
+    optionNextStateIds?: Record<string, string>;
+  } | null;
+  interactionConfig?: {
+    kind?: "choice" | "video_choice_overlay" | "text";
+    prompt?: string | null;
+    options?: Array<{ value: string; label: string }>;
+    overlayAtSec?: number | null;
+    requireAnswer?: boolean;
+    [key: string]: unknown;
+  } | null;
   conversationConfig?: {
     minTurns: number;
     maxTurns: number;
@@ -85,6 +98,7 @@ export interface TrainingStateDTO {
     allowedTopics: string[];
     completionGuidance: string;
     allowCoaching: boolean;
+    greetLearner?: boolean;
   } | null;
   createdAt: ISODateTimeString;
   updatedAt: ISODateTimeString;
@@ -186,6 +200,9 @@ export interface StructuredScoringResultDTO {
   providerMetadata: ProviderMetadataDTO;
   tokenCostMetadata: TokenCostMetadataDTO;
   generatedAt: ISODateTimeString;
+  stateTitle?: string | null;
+  stateOrder?: number | null;
+  evaluationMethod?: "ai_rubric" | "authored_choice";
 }
 
 export type ReportTypeDTO = "learner_session" | "company_aggregate" | "platform_aggregate";
@@ -257,6 +274,7 @@ export interface LearnerSessionReportDTO {
   strengths: string[];
   improvementAreas: string[];
   recommendedNextActions: ScoringRecommendationDTO[];
+  development?: { summary: string; potential: string; actions: string[] } | null;
   guardrailSummary: ReportGuardrailSummaryDTO;
   coverage: ReportCoverageDTO;
   rubricRefs: ReportReferenceDTO[];
@@ -372,9 +390,11 @@ export interface EnrollmentDTO {
   companyId: string;
   learnerUserId: string;
   assignmentId: string;
-  templateId: string;
-  moduleId: string;
-  status: "assigned" | "in_progress" | "completed" | "expired";
+    templateId: string;
+    moduleId: string;
+    templateTitle: string;
+    moduleTitle: string;
+    status: "assigned" | "in_progress" | "completed" | "expired";
   assignedAt: ISODateTimeString;
   dueAt: ISODateTimeString | null;
   completedAt: ISODateTimeString | null;

@@ -12,9 +12,12 @@ from app.services.finalization_service import (
     FINALIZE_CONTRACT_VERSION,
     FinalizationConflictError,
     FinalizationValidationError,
+    MissingSessionAnswersError,
     FinalizeAnswerDTO,
     FinalizeRequestDTO,
     _validate_answers,
+    _normalize_choice_answers,
+    _derive_session_path,
     finalize_session,
 )
 from tests.fakes import mock_store
@@ -117,6 +120,93 @@ class FinalizationContractTests(unittest.TestCase):
                 os.environ.pop("FINALIZATION_MAX_ANSWER_CHARS", None)
             else:
                 os.environ["FINALIZATION_MAX_ANSWER_CHARS"] = old_limit
+
+    def test_choice_value_becomes_semantic_evidence_and_unvisited_branch_is_not_required(self):
+        first = deepcopy(self.answered_state)
+        first.id = "choice-state"
+        first.interactionConfig = {"kind": "choice", "options": [{"value": "B", "label": "Önce etkiyi anlar ve çözümü birlikte değerlendiririm."}]}
+        other_branch = deepcopy(self.answered_state)
+        other_branch.id = "unvisited-branch"
+        request = FinalizeRequestDTO(
+            idempotencyKey="choice-answer-key",
+            answers=[FinalizeAnswerDTO(stateId=first.id, answerText="B")],
+        )
+        normalized = _normalize_choice_answers(request, [first, other_branch])
+        self.assertEqual(
+            "B: Önce etkiyi anlar ve çözümü birlikte değerlendiririm.",
+            normalized.answers[0].answerText,
+        )
+        _validate_answers(normalized, [first, other_branch], required_state_ids={first.id})
+
+    def test_canonical_graph_path_keeps_unanswered_default_states_required(self):
+        choice = deepcopy(self.answered_state)
+        choice.id = "choice"
+        choice.order = 1
+        choice.interactionConfig = {"kind": "choice", "options": [
+            {"value": "A", "label": "A yolunu seçerim."},
+            {"value": "B", "label": "B yolunu seçerim."},
+        ]}
+        choice.navigationConfig = {"optionNextStateIds": {"A": "branch-a", "B": "branch-b"}}
+        branch_a = deepcopy(self.states[0])
+        branch_a.id = "branch-a"
+        branch_a.order = 2
+        branch_a.completionRule = "viewed"
+        branch_a.navigationConfig = {"defaultNextStateId": "reflection"}
+        branch_b = deepcopy(branch_a)
+        branch_b.id = "branch-b"
+        branch_b.order = 3
+        reflection = deepcopy(self.answered_state)
+        reflection.id = "reflection"
+        reflection.order = 4
+        reflection.navigationConfig = {"defaultNextStateId": "final"}
+        final = deepcopy(self.states[-1])
+        final.id = "final"
+        final.order = 5
+        final.type = "final"
+        final.completionRule = "manual"
+        final.navigationConfig = {}
+        states = [choice, branch_a, branch_b, reflection, final]
+        request = FinalizeRequestDTO(
+            idempotencyKey="canonical-path-key",
+            answers=[FinalizeAnswerDTO(stateId="choice", answerText="A")],
+        )
+        path = _derive_session_path(states, request)
+        self.assertEqual({"choice", "branch-a", "reflection", "final"}, path)
+        normalized = _normalize_choice_answers(request, states)
+        with self.assertRaises(MissingSessionAnswersError) as error:
+            _validate_answers(normalized, states, required_state_ids=path)
+        self.assertEqual(["reflection"], error.exception.missing_state_ids)
+
+    def test_canonical_graph_rejects_unknown_choice_and_truncated_path(self):
+        choice = deepcopy(self.answered_state)
+        choice.id = "choice"
+        choice.order = 1
+        choice.navigationConfig = {"optionNextStateIds": {"A": "reflection"}}
+        reflection = deepcopy(self.answered_state)
+        reflection.id = "reflection"
+        reflection.order = 2
+        reflection.navigationConfig = {"defaultNextStateId": "final"}
+        final = deepcopy(self.states[-1])
+        final.id = "final"
+        final.order = 3
+        final.type = "final"
+        final.completionRule = "manual"
+        final.navigationConfig = {}
+        states = [choice, reflection, final]
+        invalid_choice = FinalizeRequestDTO(
+            idempotencyKey="invalid-choice-path",
+            answers=[FinalizeAnswerDTO(stateId="choice", answerText="ZZ")],
+        )
+        with self.assertRaises(FinalizationValidationError):
+            _derive_session_path(states, invalid_choice)
+
+        reflection.navigationConfig = {"defaultNextStateId": "missing"}
+        valid_choice = FinalizeRequestDTO(
+            idempotencyKey="truncated-path-key",
+            answers=[FinalizeAnswerDTO(stateId="choice", answerText="A")],
+        )
+        with self.assertRaises(FinalizationValidationError):
+            _derive_session_path(states, valid_choice)
 
     def test_cache_claim_ttl_release_and_delete(self):
         cache = InMemoryFinalizationCache()

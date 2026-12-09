@@ -15,7 +15,7 @@ export async function getLearnerDashboardSummary() {
   return {
     assignedTrainingCount: trainings.length,
     activeSessionId,
-    reportSessionId: activeSessionId,
+    reportSessionId: "latest-report",
   };
 }
 
@@ -24,8 +24,8 @@ export function getLearnerTrainings() {
   return apiGet<EnrollmentDTO[]>("/api/learner/trainings");
 }
 
-export function createLearnerSession() {
-  return apiPost<TrainingSessionDTO>("/api/learner/sessions");
+export function createLearnerSession(enrollmentId: string) {
+  return apiPost<TrainingSessionDTO>("/api/learner/sessions", { enrollmentId });
 }
 
 export function getLearnerSessionScoringResults(sessionId: string) {

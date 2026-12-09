@@ -60,6 +60,12 @@ test('delivery status uses the authenticated session endpoint and encodes IDs', 
   assert.equal(api.calls[0][0], '/api/learner/sessions/session%2F1/voice/delivery/delivery%2F1');
 });
 
+test('restart targets the exact learner session and encodes its id', async () => {
+  const api = adapter({ id: 'session/1' });
+  await api.restartLearnerSession('session/1');
+  assert.equal(api.calls[0][0], '/api/learner/sessions/session%2F1/restart');
+});
+
 test('invalid browser timings never reach the API', async () => {
   const api = adapter({});
   for (const invalid of [NaN, Infinity, -1, 600001]) await api.recordBrowserVoiceMetric('session', 'state', 'browser_playback', invalid);

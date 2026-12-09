@@ -129,6 +129,10 @@ class VoicePocMetrics:
             payload = self._cache.get(session_id) or {"observations": [], "dropped": 0}
         return summarize_observations(payload["observations"], payload["dropped"])
 
+    def reset_session(self, session_id: str) -> None:
+        with self._lock:
+            self._cache.delete(session_id)
+
     def close(self) -> None:
         self._cache.close()
 

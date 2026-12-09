@@ -48,7 +48,7 @@ def _verify_current(session, state):
         raise ConversationStateError("Opening is only available for the current unfinished state.")
 
 
-def prepare_opening(session, state, conversation_provider=None, tts_provider=None, cache=conversation_cache):
+def prepare_opening(session, state, conversation_provider=None, tts_provider=None, cache=conversation_cache, learner_name=None):
     _verify_current(session, state)
     key = (session.id, state.id)
     with _stripes[hash(key) % len(_stripes)]:
@@ -69,7 +69,13 @@ def prepare_opening(session, state, conversation_provider=None, tts_provider=Non
             timer.start()
         try:
             started = time.perf_counter()
-            result = conversation_service.start_training_conversation(session, state, provider=conversation_provider, cache=cache)
+            result = conversation_service.start_training_conversation(
+                session,
+                state,
+                provider=conversation_provider,
+                cache=cache,
+                learner_name=learner_name,
+            )
             conversation_ms = int((time.perf_counter() - started) * 1000)
             voice_poc_metrics.record(session.id, state.id, "conversation", latency_ms=conversation_ms,
                 input_tokens=result.providerMetadata.inputTokens or 0, output_tokens=result.providerMetadata.outputTokens or 0)

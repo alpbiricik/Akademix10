@@ -4,6 +4,7 @@ from statistics import mean
 from app.schemas.dtos import (
     CompanyAggregateReportDTO,
     CompanyDTO,
+    LearnerDevelopmentDTO,
     LearnerSessionReportDTO,
     PlatformAggregateReportDTO,
     ReportCoverageDTO,
@@ -164,6 +165,49 @@ def session_overall_scores(results: list[StructuredScoringResultDTO]) -> dict[st
     return {session_id: round_metric(mean(scores)) or 0 for session_id, scores in by_session.items()}
 
 
+def summarize_learner_development(
+    results: list[StructuredScoringResultDTO],
+    dimensions: list[ReportDimensionSummaryDTO],
+) -> LearnerDevelopmentDTO | None:
+    if not results or not dimensions:
+        return None
+    ranked = sorted(dimensions, key=lambda item: (-item.averageScore, -item.resultCount, item.dimensionId))
+    strongest, priority = ranked[0], ranked[-1]
+    evidence_count = priority.resultCount
+    if strongest.dimensionId != priority.dimensionId and strongest.averageScore > priority.averageScore:
+        summary = (
+            f"{len(results)} yanıt birlikte ele alındığında {strongest.name} yanıtlarında görece daha güçlü görünüyor "
+            f"({strongest.resultCount} yanıtta değerlendirildi). İlk gelişim odağın {priority.name} olabilir "
+            f"({evidence_count} yanıtta değerlendirildi)."
+        )
+    else:
+        summary = f"{len(results)} yanıttan elde edilen bulgulara göre ilk çalışma odağın {priority.name} olabilir."
+    related = [
+        (result, dimension.score)
+        for result in results
+        for dimension in result.dimensionScores
+        if dimension.dimensionId == priority.dimensionId
+    ]
+    related.sort(key=lambda item: item[1])
+    observations = unique_ordered([
+        area for result, _ in related for area in result.improvementAreas
+    ])[:2]
+    actions = [
+        f"Bu hafta {priority.name} becerisini kullanabileceğin bir iş görüşmesi seç. "
+        "Görüşmeden önce kullanacağın bir cümleyi hazırla ve görüşmede dene.",
+        "Görüşme sonrasında ne söylediğini ve karşı tarafın tepkisini kısaca not et. "
+        "Bir sonraki benzer görüşmede hangi davranışını değiştireceğini belirle.",
+    ]
+    if observations:
+        actions[0] += f" Yanıtlarından çıkan çalışma konusu: {' / '.join(observations)}"
+    return LearnerDevelopmentDTO(
+        summary=summary,
+        potential=f"{priority.name} üzerinde küçük ve düzenli denemeler yaparak benzer durumlara daha hazırlıklı girebilirsin. "
+        "İlerlemeni önceki denemelerinle karşılaştırarak hangi davranışın işe yaradığını görebilirsin.",
+        actions=actions,
+    )
+
+
 def generate_learner_session_report(
     session: TrainingSessionDTO,
     states: list[TrainingStateDTO],
@@ -172,8 +216,13 @@ def generate_learner_session_report(
     module: TrainingModuleDTO,
 ) -> LearnerSessionReportDTO:
     session_results = dedupe_latest_scoring_results([result for result in scoring_results if result.sessionId == session.id])
-    ordered_state_ids = [state.id for state in sorted(states, key=lambda item: item.order)]
     scored_state_ids = {result.stateId for result in session_results}
+    completed_state_ids = set(session.completedStateIds) | scored_state_ids
+    ordered_state_ids = [
+        state.id
+        for state in sorted(states, key=lambda item: item.order)
+        if state.completionRule == "answered" and state.id in completed_state_ids
+    ]
     dimension_summaries = aggregate_dimensions(session_results)
     skill_summaries = aggregate_skills(session_results)
     overall = round_metric(mean(result.overallScore for result in session_results)) if session_results else None
@@ -209,6 +258,7 @@ def generate_learner_session_report(
         strengths=unique_ordered([strength for result in session_results for strength in result.strengths])[:5],
         improvementAreas=unique_ordered([area for result in session_results for area in result.improvementAreas])[:5],
         recommendedNextActions=unique_ordered([result.recommendedNextAction for result in session_results])[:5],
+        development=summarize_learner_development(session_results, dimension_summaries),
         guardrailSummary=guardrail_summary(session_results),
         coverage=coverage,
         rubricRefs=[

@@ -1,4 +1,6 @@
+import re
 import threading
+import unicodedata
 from functools import wraps
 
 from app.core.config import CONVERSATION_CONTEXT_TTL_SECONDS, CONVERSATION_LANGUAGE, CONVERSATION_PROVIDER, GEMINI_API_KEY, GEMINI_CONVERSATION_MODEL, GEMINI_CONVERSATION_THINKING_LEVEL
@@ -18,6 +20,28 @@ from app.services.gemini_conversation_provider import GeminiConversationProvider
 
 
 _turn_locks = tuple(threading.RLock() for _ in range(64))
+
+_CLOSING_TRANSITION = "Şimdi eğitimimize devam edelim."
+_SAFE_CLOSING = f"Yanıtını aldım. {_CLOSING_TRANSITION}"
+_FEEDBACK_PURPOSE = "Paylaştığın bilgi için teşekkür ederim. Yanıtın, eğitim sonunda hazırlayacağımız kişisel geri bildirimi şekillendirmemize yardımcı olacak."
+_CLARIFICATION_REASONS = {"needs_detail", "missing_examples"}
+_MAX_PROVIDER_CLOSING_CHARS = 300
+_MAX_NORMALIZED_CLOSING_CHARS = 380
+_CLOSING_VARIANT_PATTERN = re.compile(
+    r"(?:\bbu\s+)?ad[ıiuü]m\s+tamamland[ıi]"
+    r"\s*(?:[;,:.-]\s*)?(?:(?:bir\s+)?sonraki\s+ad[ıiuü]ma\s+ge[cç]iyoruz)?[.!]?"
+    r"|\b(?:bir\s+)?sonraki\s+ad[ıiuü]ma\s+ge[cç]iyoruz[.!]?",
+    flags=re.IGNORECASE,
+)
+_CONTINUATION_INSTRUCTION = (
+    "Eğitim devam ediyor. Katılımcının profil adını doğal bir geçişte en fazla bir kez kullan; "
+    "selamlama, hoş geldin veya yeniden tanışma ifadesi kullanmadan mevcut konuya geç."
+)
+_LEGACY_GREETING_INSTRUCTIONS = (
+    "Katılımcıyı profilindeki adıyla doğal biçimde karşıla; adını tekrar sorma.",
+    "Bu eğitimin ilk AI etkileşimidir. Katılımcıyı profilindeki adıyla doğal biçimde karşıla; adını tekrar sorma.",
+    "Eğitim devam ediyor. Selamlama, hoş geldin veya yeniden tanışma ifadesi kullanmadan mevcut konuya doğal bir geçiş yap.",
+)
 
 
 def _serialized_turn(function):
@@ -46,6 +70,7 @@ def default_conversation_config(state: TrainingStateDTO) -> ConversationConfigDT
         conversationInstructions="Stay in role. React naturally and ask at most one concise follow-up.",
         allowedTopics=allowed,
         completionGuidance="Complete once the learner has made a relevant response and the turn budget is reached.",
+        greetLearner=False,
     )
 
 
@@ -54,7 +79,34 @@ def get_state_conversation_config(state: TrainingStateDTO) -> ConversationConfig
     max_turns = max(1, min(config.maxTurns, MAX_CONVERSATION_TURNS))
     min_turns = max(1, min(config.minTurns, max_turns))
     language = (config.language or CONVERSATION_LANGUAGE).strip().lower() or CONVERSATION_LANGUAGE
-    return config.model_copy(update={"minTurns": min_turns, "maxTurns": max_turns, "language": language})
+    instructions = config.conversationInstructions
+    if not config.greetLearner:
+        for legacy_instruction in _LEGACY_GREETING_INSTRUCTIONS:
+            instructions = instructions.replace(legacy_instruction, "")
+        instructions = instructions.strip()
+        if not instructions.casefold().startswith(_CONTINUATION_INSTRUCTION.casefold()):
+            instructions = f"{_CONTINUATION_INSTRUCTION} {instructions}".strip()
+    return config.model_copy(update={
+        "minTurns": min_turns,
+        "maxTurns": max_turns,
+        "language": language,
+        "conversationInstructions": instructions,
+    })
+
+
+def _safe_opening_fallback(config: ConversationConfigDTO, learner_name: str | None = None) -> ConversationResultDTO:
+    if config.greetLearner:
+        return fallback_result(provider="guardrail", model="safe-opening-fallback")
+    scenario = " ".join(config.scenario.split()).strip(" .?!")
+    topic = scenario if scenario else "bu konu"
+    first_name = _safe_first_name(learner_name)
+    transition = f"{first_name}, şimdi {topic}" if first_name else topic
+    return ConversationResultDTO(
+        assistantText=f"{transition} konusuna geçelim. Bu durumdaki yaklaşımını kısaca paylaşır mısın?",
+        action="continue",
+        reasonCode="safe_fallback",
+        providerMetadata=fallback_result(provider="guardrail", model="safe-opening-fallback").providerMetadata,
+    )
 
 
 def _cache_key(session_id: str, state_id: str) -> str:
@@ -91,8 +143,68 @@ def _assistant_expects_learner_reply(text: str) -> bool:
         "anlatir misin",
         "cevabin",
         "cevap ver",
+        " mısın",
+        " misin",
+        " musun",
+        " müsün",
+        "please share",
+        "please tell",
+        "please describe",
     )
-    return any(marker in normalized for marker in followup_markers)
+    imperative_endings = (
+        " paylaş.",
+        " paylas.",
+        " açıkla.",
+        " acikla.",
+        " anlat.",
+        " cevapla.",
+        " yanıtla.",
+        " yanitla.",
+        " cevap ver.",
+        " yanıt ver.",
+        " yanit ver.",
+        " örnek ver.",
+        " ornek ver.",
+    )
+    return any(marker in normalized for marker in followup_markers) or normalized.endswith(imperative_endings)
+
+
+def _normalize_completion_text(text: str) -> str:
+    normalized = " ".join(text.split())
+    comment = " ".join(_CLOSING_VARIANT_PATTERN.sub(" ", normalized.replace(_CLOSING_TRANSITION, " ")).split()).strip(" ,;:-")
+    if len(comment) > _MAX_PROVIDER_CLOSING_CHARS or _assistant_expects_learner_reply(comment):
+        return _SAFE_CLOSING
+    normalized = f"{comment or 'Yanıtını aldım.'} {_CLOSING_TRANSITION}"
+    if len(normalized) > _MAX_NORMALIZED_CLOSING_CHARS:
+        return _SAFE_CLOSING
+    return normalized
+
+
+def _safe_first_name(full_name: str | None) -> str | None:
+    if not full_name:
+        return None
+    candidate = " ".join(full_name.split()).split(" ", 1)[0].strip()
+    if not 1 <= len(candidate) <= 40:
+        return None
+    if not all(character.isalpha() or character in {"-", "'", "’"} for character in candidate):
+        return None
+    if any(
+        character.isalpha() and not unicodedata.name(character, "").startswith("LATIN")
+        for character in candidate
+    ):
+        return None
+    return candidate
+
+
+def _personalize_opening(text: str, learner_name: str | None, language: str) -> str:
+    first_name = _safe_first_name(learner_name)
+    normalized = " ".join(text.split())
+    if not first_name or first_name.casefold() in normalized.casefold():
+        return normalized
+    if language.casefold().startswith("tr"):
+        remainder = re.sub(r"^merhaba[\s,!.:;-]*", "", normalized, flags=re.IGNORECASE)
+        return f"Merhaba {first_name}. {remainder or normalized}"
+    return f"Hello {first_name}. {normalized}"
 
 
 @_serialized_turn
@@ -101,6 +213,7 @@ def start_training_conversation(
     state: TrainingStateDTO,
     provider: ConversationProvider | None = None,
     cache: InMemoryConversationCache = conversation_cache,
+    learner_name: str | None = None,
 ) -> ConversationResultDTO:
     # Idempotent opening: return cached result before checking guards
     # so duplicate calls from React rerenders/StrictMode never get 409
@@ -135,6 +248,8 @@ def start_training_conversation(
         temporaryContext=[],
         minTurns=config.minTurns,
         maxTurns=config.maxTurns,
+        learnerName=_safe_first_name(learner_name),
+        isTrainingOpening=config.greetLearner,
     )
 
     last_error: Exception | None = None
@@ -149,24 +264,39 @@ def start_training_conversation(
             from app.services.voice_poc_metrics import voice_poc_metrics
             voice_poc_metrics.record(session.id, state.id, "error")
             if not getattr(error, "retryable", True):
-                result = fallback_result(provider="fallback", model="provider-unavailable")
+                result = _safe_opening_fallback(config, learner_name)
                 voice_poc_metrics.record(session.id, state.id, "fallback")
                 break
             if attempt <= MAX_CONVERSATION_PROVIDER_RETRIES:
                 voice_poc_metrics.record(session.id, state.id, "retry")
     else:
-        if not isinstance(last_error, ConversationProviderError):
-            raise ConversationProviderError("Conversation opening could not be generated.")
-        result = fallback_result(provider="fallback", model="provider-unavailable")
+        result = _safe_opening_fallback(config, learner_name)
 
+    if config.greetLearner:
+        result = result.model_copy(
+            update={"assistantText": _personalize_opening(result.assistantText, learner_name, config.language)}
+        )
     result.action = "continue"
     _save_context(
         cache,
         session.id,
         state.id,
-        {"turns": context.get("turns", []), "complete": False, "opening": result.model_dump()},
+        {**context, "turns": context.get("turns", []), "complete": False, "opening": result.model_dump()},
     )
     return result
+
+
+@_serialized_turn
+def claim_silence_prompt(
+    session: TrainingSessionDTO,
+    state: TrainingStateDTO,
+    cache: InMemoryConversationCache = conversation_cache,
+) -> bool:
+    context = _load_context(cache, session.id, state.id)
+    if context.get("silencePrompted") or context.get("complete") or session.currentStateId != state.id:
+        return False
+    _save_context(cache, session.id, state.id, {**context, "silencePrompted": True})
+    return True
 
 
 @_serialized_turn
@@ -192,7 +322,9 @@ def continue_training_conversation(
     previous_turns = [ConversationTurnDTO.model_validate(turn) for turn in context.get("turns", [])]
     opening = ConversationResultDTO.model_validate(context["opening"]) if context.get("opening") else None
     turn_number = len(previous_turns) + 1
-    if turn_number > config.maxTurns:
+    clarification_used = bool(context.get("clarificationUsed"))
+    turn_limit = config.maxTurns + int(clarification_used)
+    if turn_number > turn_limit:
         result = fallback_result()
         _save_context(cache, session.id, state.id, {"turns": [turn.model_dump() for turn in previous_turns], "complete": True})
         return result, turn_number, True, evaluate_input_guardrail(learner_text, config)
@@ -225,7 +357,9 @@ def continue_training_conversation(
         sanitizedLearnerTurn=input_guardrail.safeText,
         temporaryContext=([ConversationTurnDTO(turnNumber=0, learnerText="", assistantText=opening.assistantText)] if opening else []) + previous_turns,
         minTurns=config.minTurns,
-        maxTurns=config.maxTurns,
+        maxTurns=turn_limit,
+        allowClarification=not clarification_used,
+        isTrainingOpening=False,
     )
 
     last_error: Exception | None = None
@@ -251,18 +385,31 @@ def continue_training_conversation(
         result = fallback_result(provider="fallback", model="provider-unavailable")
         result.assistantText = "Yanıtını aldım. Konuşma servisine şu an ulaşılamıyor; bu adımı tamamlayıp devam edebilirsin. Değerlendirme eğitim sonunda yapılacak."
 
-    if result.providerMetadata.fallbackUsed:
-        result.action = "complete"
-    elif turn_number >= config.maxTurns:
-        result.action = "complete"
-    elif result.action == "complete" and _assistant_expects_learner_reply(result.assistantText):
+    wants_clarification = result.reasonCode in _CLARIFICATION_REASONS
+    if wants_clarification and not clarification_used and not result.providerMetadata.fallbackUsed:
+        clarification_used = True
         result.action = "continue"
-    if not result.providerMetadata.fallbackUsed and turn_number < config.minTurns and result.action == "complete":
+    elif wants_clarification or result.providerMetadata.fallbackUsed:
+        result.action = "complete"
+    elif turn_number >= turn_limit:
+        result.action = "complete"
+    if not wants_clarification and not result.providerMetadata.fallbackUsed and turn_number < config.minTurns and result.action == "complete":
         result.action = "continue"
+
+    if result.action == "complete":
+        result.assistantText = _normalize_completion_text(result.assistantText)
+        if config.greetLearner:
+            comment = result.assistantText.removesuffix(_CLOSING_TRANSITION).strip()
+            result.assistantText = f"{comment} {_FEEDBACK_PURPOSE} {_CLOSING_TRANSITION}"
 
     new_turn = ConversationTurnDTO(turnNumber=turn_number, learnerText=input_guardrail.safeText, assistantText=result.assistantText)
     complete = result.action == "complete"
-    payload = {"turns": [turn.model_dump() for turn in previous_turns + [new_turn]], "complete": complete}
+    payload = {
+        **context,
+        "turns": [turn.model_dump() for turn in previous_turns + [new_turn]],
+        "complete": complete,
+        "clarificationUsed": clarification_used,
+    }
     if opening:
         payload["opening"] = opening.model_dump()
     _save_context(cache, session.id, state.id, payload)

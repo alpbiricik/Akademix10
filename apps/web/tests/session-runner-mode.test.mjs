@@ -10,6 +10,7 @@ function render(mode, prepared = false) {
   let hook = 0;
   const overrides = new Map([[0, session], [1, [state]], [11, mode], [16, prepared ? { key: "session:state:0", id: "prepared-1" } : null]]);
   const sandbox = { exports: {}, require(name) {
+    if (name === 'next/navigation') return { useRouter: () => ({ replace() {} }) };
     if (name === 'react/jsx-runtime') return { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }) };
     if (name === 'react') return {
       useState(initial) { const index = hook++; return [overrides.has(index) ? overrides.get(index) : initial, () => {}]; },
@@ -30,7 +31,7 @@ function render(mode, prepared = false) {
 test('unselected session shows briefing and Start before any avatar or answers', () => {
   const nodes = render(null);
   assert.ok(nodes.some(node => node.type === 'fieldset'));
-  assert.ok(nodes.some(node => node.props?.children === 'Egitime Basla'));
+  assert.ok(nodes.some(node => node.props?.children === 'Eğitime Başla'));
   assert.ok(!nodes.some(node => node.type === 'LiveAvatarView' || node.type === 'textarea'));
 });
 

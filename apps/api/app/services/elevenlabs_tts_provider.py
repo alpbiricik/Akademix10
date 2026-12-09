@@ -61,10 +61,17 @@ class ElevenLabsTextToSpeechProvider:
 
     def stream(self, request: TextToSpeechRequestDTO, cancel_event: threading.Event | None = None):
         """Bounded pull stream: at most one 4800-byte PCM frame is read ahead."""
-        query = urllib.parse.urlencode({"output_format": request.outputFormat or "mp3_22050_32", "language_code": self.language})
+        query = urllib.parse.urlencode({"output_format": request.outputFormat or "mp3_22050_32"})
+        payload = {
+            "text": request.text,
+            "model_id": self.model,
+            # ElevenLabs expects language_code in the JSON request body. Putting
+            # it in the query string leaves language detection unconstrained.
+            "language_code": self.language,
+        }
         http_request = urllib.request.Request(
             f"https://api.elevenlabs.io/v1/text-to-speech/{urllib.parse.quote(self.voice_id)}/stream?{query}",
-            data=json.dumps({"text": request.text, "model_id": self.model}).encode("utf-8"),
+            data=json.dumps(payload).encode("utf-8"),
             headers={"Content-Type": "application/json", "xi-api-key": self._api_key}, method="POST")
         received = False
         try:

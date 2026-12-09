@@ -32,7 +32,7 @@ export function PlatformDashboardClient({ links }: { links: Array<{ title: strin
   return (
     <ProtectedRoute allowedRoles={["platform"]}>
       <div className="space-y-6">
-        <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="workspace-intro">
           <p className="text-sm font-semibold uppercase tracking-wide text-teal-700">Platform workspace</p>
           <h1 className="mt-2 text-3xl font-semibold">AkademX10 operator dashboard</h1>
           <p className="mt-2 max-w-3xl text-slate-600">

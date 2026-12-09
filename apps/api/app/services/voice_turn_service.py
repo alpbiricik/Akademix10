@@ -42,6 +42,7 @@ class VoiceTurnOrchestrator:
         conversation_provider: ConversationProvider | None = None,
         tts_provider: TextToSpeechProvider | None = None,
         cache: InMemoryConversationCache = conversation_cache,
+        learner_name: str | None = None,
     ) -> None:
         self.session = session
         self.state = state
@@ -51,6 +52,7 @@ class VoiceTurnOrchestrator:
         from app.services.avatar_delivery import delivery_generation
         self.delivery_generation = delivery_generation(session.id, state.id)
         self.cache = cache
+        self.learner_name = learner_name
         from app.services.live_avatar_service import avatar_session_store
         self.avatar_store = avatar_session_store
         self._final_processed = False
@@ -99,6 +101,7 @@ class VoiceTurnOrchestrator:
             self.state,
             provider=self.conversation_provider,
             cache=self.cache,
+            learner_name=self.learner_name,
         )
 
         conversation_ms = int((time.perf_counter() - started) * 1000)
@@ -126,6 +129,21 @@ class VoiceTurnOrchestrator:
             self.partial_event_count += 1
             if self.partial_event_count == 1 and event.metadata.firstPartialMs is not None:
                 voice_poc_metrics.record(self.session.id, self.state.id, "stt_partial", latency_ms=event.metadata.firstPartialMs)
+
+    def prompt_after_silence(self) -> VoiceOpeningResultDTO | None:
+        if not conversation_service.claim_silence_prompt(self.session, self.state, self.cache):
+            return None
+        text = "Yanıtını alamadım. Mikrofonun açık olduğunda yanıtını paylaşabilir misin?"
+        tts, avatar_active = self._process_tts_and_avatar(text)
+        return VoiceOpeningResultDTO(
+            stateId=self.state.id,
+            assistantText=text,
+            conversationProviderMetadata=conversation_service.fallback_result(provider="local", model="silence-prompt").providerMetadata,
+            tts=tts,
+            metrics=VoiceTurnMetricsDTO(),
+            avatarSessionActive=avatar_active,
+            avatarDeliveryId=self.avatar_delivery_id,
+        )
 
     def handle_final(self, event: SpeechToTextEventDTO) -> VoiceTurnResultDTO | None:
         if event.type not in {"final_transcript", "committed_transcript"}:

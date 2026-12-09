@@ -63,6 +63,11 @@ def read_scoring_results(client: SupabaseUserClient, session_id: str) -> list[St
                 ),
                 tokenCostMetadata=TokenCostMetadataDTO(),
                 generatedAt=row.get("created_at") or "",
+                evaluationMethod=(
+                    "authored_choice"
+                    if row.get("provider") == "system" and row.get("model_name") == "authored-choice-v1"
+                    else "ai_rubric"
+                ),
             )
         )
     return results

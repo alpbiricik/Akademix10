@@ -38,7 +38,7 @@ export function CompanyDashboardClient({
   return (
     <ProtectedRoute allowedRoles={["company"]}>
       <div className="space-y-6">
-        <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="workspace-intro">
           <p className="text-sm font-semibold uppercase tracking-wide text-teal-700">Company workspace</p>
           <h1 className="mt-2 text-3xl font-semibold">HR training dashboard</h1>
           <p className="mt-2 max-w-3xl text-slate-600">Customer-side view for assigned trainings, employee enrollments, company reports, and usage.</p>

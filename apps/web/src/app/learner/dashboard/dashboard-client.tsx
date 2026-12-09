@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { ArrowRight, ClipboardList, PlayCircle } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ProtectedRoute } from "@/components/auth/protected-route";
-import { SkillRadar } from "@/components/dashboard/skill-radar";
 import { SessionSummaryCard } from "@/components/dashboard/session-summary-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getLearnerDashboardSummary, getLearnerStructuredReport, getLearnerTrainings } from "@/lib/adapters/learnerAdapter";
-import { getSessionBundle, restartLearnerSession } from "@/lib/adapters/sessionAdapter";
+import { getSessionBundle } from "@/lib/adapters/sessionAdapter";
 import type { TrainingModule, TrainingSession, TrainingState } from "@/lib/state-machine/types";
 
 type LearnerDashboardSummary = Awaited<ReturnType<typeof getLearnerDashboardSummary>>;
@@ -33,9 +32,10 @@ export function LearnerDashboardClient() {
         if (cancelled) return;
         setSummary(summaryValue);
         const activeId = summaryValue?.activeSessionId || "active";
+        const reportId = summaryValue?.reportSessionId || "latest-report";
         const [trainingsValue, reportValue, sessionData] = await Promise.all([
           getLearnerTrainings().catch(() => []),
-          getLearnerStructuredReport(activeId).catch(() => null),
+          getLearnerStructuredReport(reportId).catch(() => null),
           getSessionBundle(activeId).catch(() => null),
         ]);
         if (cancelled) return;
@@ -54,30 +54,19 @@ export function LearnerDashboardClient() {
     };
   }, []);
 
-  const skillScores = useMemo(() => {
-    return (report?.skillSummaries ?? []).map((score) => ({
-      skill: score.skill,
-      score: score.averageScore ?? 0,
-      delta: score.averageDelta,
-    }));
-  }, [report]);
-
   const primaryTraining = assignedTrainings[0];
   const trainingTitle = module?.title ?? (primaryTraining ? "Leadership Essentials: Effective Feedback Conversations" : "Atanan egitim");
   const trainingDuration = module?.durationMin ?? (isTrainingSession(session) ? session.usage.totalDurationMin : 45);
   const stateCount = isTrainingSession(session) ? session.completedStateIds.length : 0;
   const totalStateCount = states.length || 21;
   const activeSessionId = summary?.activeSessionId ?? "active";
-  const reportSessionId = summary?.reportSessionId ?? "active";
+  const reportSessionId = summary?.reportSessionId ?? "latest-report";
 
   const openTrainingSession = useCallback(async () => {
     setStarting(true);
     try {
-      const restarted = await restartLearnerSession();
-      const targetSessionId = restarted.id || activeSessionId;
-      setSession(restarted);
       setError(null);
-      const url = `/learner/session/${targetSessionId}`;
+      const url = `/learner/session/${activeSessionId}`;
       const width = Math.min(1280, window.screen.availWidth * 0.9);
       const height = Math.min(800, window.screen.availHeight * 0.9);
       const left = (window.screen.availWidth - width) / 2;
@@ -85,7 +74,7 @@ export function LearnerDashboardClient() {
       const features = `popup=yes,width=${width},height=${height},left=${left},top=${top},toolbar=no,menubar=no,scrollbars=yes,resizable=yes,location=no,status=no`;
       window.open(url, "TrainingSessionPopup", features);
     } catch {
-      setError("Egitim sifirlanamadi. Eski session acilmadi; lutfen veritabani migration'inin uygulandigini kontrol et.");
+      setError("Eğitim oturumu açılamadı. Lütfen tekrar dene.");
     } finally {
       setStarting(false);
     }
@@ -95,14 +84,14 @@ export function LearnerDashboardClient() {
   return (
     <ProtectedRoute allowedRoles={["learner"]}>
       <div className="space-y-6">
-        <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-          <p className="text-sm font-semibold uppercase tracking-wide text-teal-700">Learner workspace</p>
+        <section className="workspace-topbar rounded-3xl p-6 text-brand-paper sm:p-8">
+          <p className="font-mono text-xs uppercase tracking-widest text-brand-mark">Gelişim alanın</p>
           <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h1 className="text-3xl font-semibold">Welcome back</h1>
-              <p className="mt-2 max-w-2xl text-slate-600">Liderlik eğitimin hazır. Başlattığında en güncel eğitim akışı ilk adımdan açılır.</p>
+              <h1 className="text-4xl font-semibold tracking-tight">Yeniden hoş geldin.</h1>
+              <p className="mt-2 max-w-2xl text-brand-mist">Eğitimlerine kaldığın yerden devam et, kişisel gelişim notlarına dön.</p>
             </div>
-            <button onClick={openTrainingSession} disabled={starting} className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md bg-slate-950 px-2.5 text-sm font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60">
+            <button onClick={openTrainingSession} disabled={starting} className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-brand-mark px-4 text-sm font-semibold text-brand-ink transition hover:bg-[#edffb6] disabled:opacity-60">
               {starting ? "Baslatiliyor..." : "Egitimi Baslat"}
               <ArrowRight className="h-4 w-4" />
             </button>
@@ -132,15 +121,25 @@ export function LearnerDashboardClient() {
             </CardContent>
           </Card>
           <Card className="rounded-lg border-slate-200">
-            <CardHeader><CardTitle>Personal skill progress</CardTitle></CardHeader>
+            <CardHeader><CardTitle>Kişisel gelişim özetin</CardTitle></CardHeader>
             <CardContent className="space-y-4">
-              <SkillRadar scores={skillScores} />
-              {skillScores.map((score) => (
-                <div key={score.skill} className="flex items-center justify-between rounded-md bg-slate-50 px-3 py-2 text-sm">
-                  <span className="font-medium">{score.skill}</span>
-                  <span className="text-slate-600">{score.score}/100</span>
-                </div>
-              ))}
+              {report ? (
+                <>
+                  {report.development ? <p className="text-sm text-slate-700">{report.development.summary}</p> : null}
+                  {[
+                    { label: "Güçlü yönlerin", items: report.strengths },
+                    { label: "Gelişime açık yönlerin", items: report.improvementAreas },
+                    { label: "Bir sonraki adımın", items: report.development?.actions.slice(0, 1) ?? [] },
+                  ].filter(({ items }) => items.length > 0).map(({ label, items }) => (
+                    <div key={label} className="rounded-md bg-slate-50 px-3 py-2 text-sm">
+                      <p className="font-medium">{label}</p>
+                      <ul className="mt-1 list-disc space-y-1 pl-5 text-slate-700">
+                        {items.slice(0, 3).map((item) => <li key={item}>{item}</li>)}
+                      </ul>
+                    </div>
+                  ))}
+                </>
+              ) : <p className="text-sm text-slate-600">İlk eğitimini tamamladığında gelişim özetin burada görünecek.</p>}
             </CardContent>
           </Card>
         </div>

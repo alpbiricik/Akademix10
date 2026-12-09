@@ -1,25 +1,25 @@
 import Link from "next/link";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowUpLeft, AudioLines } from "lucide-react";
 import { LoginForm } from "@/app/login/login-form";
 
 export default function LoginPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#25214d] px-4 py-10">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(24,197,181,0.26),transparent_28rem),radial-gradient(circle_at_bottom_right,rgba(230,42,117,0.22),transparent_24rem)]" />
-      <Card className="relative w-full max-w-md rounded-lg border-white/10 bg-white shadow-2xl shadow-black/20">
-        <CardHeader>
-          <Link href="/" className="text-sm font-semibold text-teal-700">
-            AkademX10 XAI
-          </Link>
-          <CardTitle>Sign in to your workspace</CardTitle>
-          <p className="text-sm leading-6 text-slate-600">
-            Use your Supabase-backed AkademX10 account to continue.
-          </p>
-        </CardHeader>
-        <CardContent className="space-y-4">
+    <main className="signal-auth" lang="tr">
+      <div className="signal-auth-atmosphere" aria-hidden="true"><div className="film-light" /></div>
+      <header className="signal-nav signal-wrap">
+        <Link href="/" className="signal-brand"><AudioLines aria-hidden="true" /> AkademX10</Link>
+        <Link href="/" className="signal-login-link"><ArrowUpLeft size={17} aria-hidden="true" /> Ana sayfa</Link>
+      </header>
+      <div className="signal-auth-grid signal-wrap">
+        <div className="signal-auth-copy">
+          <h2>Bir sonraki konuşmaya<br /><em>hazırlan.</em></h2>
+        </div>
+        <section className="signal-auth-panel" aria-labelledby="login-title">
+          <h1 id="login-title">Çalışma alanına gir.</h1>
+          <p>Eğitimlerine devam etmek için AkademX10 hesabınla giriş yap.</p>
           <LoginForm />
-        </CardContent>
-      </Card>
+        </section>
+      </div>
     </main>
   );
 }

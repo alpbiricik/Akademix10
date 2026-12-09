@@ -96,7 +96,11 @@ def _load_states(client: SupabaseUserClient, module_id: str) -> list[TrainingSta
     return [state_from_row(row) for row in client.select("training_states", f"select=*&module_id=eq.{module_id}&order=order_index.asc")]
 
 
-def _validate_answers(body: FinalizeRequestDTO, states: list[TrainingStateDTO]) -> None:
+def _validate_answers(
+    body: FinalizeRequestDTO,
+    states: list[TrainingStateDTO],
+    required_state_ids: set[str] | None = None,
+) -> None:
     if body.contractVersion != FINALIZE_CONTRACT_VERSION:
         raise FinalizationValidationError("Unsupported finalization contract version.")
     max_answers = int(os.getenv("FINALIZATION_MAX_ANSWERS", str(DEFAULT_MAX_FINALIZE_ANSWERS)))
@@ -104,13 +108,19 @@ def _validate_answers(body: FinalizeRequestDTO, states: list[TrainingStateDTO]) 
     if len(body.answers) > max_answers:
         raise FinalizationValidationError("Invalid answer count.")
     seen = set()
+    all_state_ids = {state.id for state in states}
     state_ids = {state.id for state in states if state.completionRule == "answered"}
+    if required_state_ids is not None:
+        state_ids &= required_state_ids
+        allowed_answer_ids = all_state_ids & required_state_ids
+    else:
+        allowed_answer_ids = all_state_ids
     for answer in body.answers:
         if answer.stateId in seen:
             raise FinalizationValidationError("Duplicate answer state.")
         seen.add(answer.stateId)
-        if answer.stateId not in {state.id for state in states}:
-            raise FinalizationValidationError("Answer state is not part of the session training.")
+        if answer.stateId not in allowed_answer_ids:
+            raise FinalizationValidationError("Answer state is not part of the completed session path.")
         if len(answer.answerText.strip()) < 2:
             raise FinalizationValidationError("Answer cannot be empty.")
         if len(answer.answerText) > max_chars:
@@ -120,6 +130,64 @@ def _validate_answers(body: FinalizeRequestDTO, states: list[TrainingStateDTO]) 
         raise MissingSessionAnswersError(list(missing))
     if not body.answers:
         raise FinalizationValidationError("Invalid answer count.")
+
+
+def _normalize_choice_answers(body: FinalizeRequestDTO, states: list[TrainingStateDTO]) -> FinalizeRequestDTO:
+    by_state = {state.id: state for state in states}
+    normalized: list[FinalizeAnswerDTO] = []
+    for answer in body.answers:
+        state = by_state.get(answer.stateId)
+        options = (state.interactionConfig or {}).get("options", []) if state else []
+        option = next((item for item in options if isinstance(item, dict) and str(item.get("value")) == answer.answerText.strip()), None)
+        if option and str(option.get("label") or "").strip():
+            normalized.append(FinalizeAnswerDTO(
+                stateId=answer.stateId,
+                answerText=f"{answer.answerText.strip()}: {str(option['label']).strip()}",
+            ))
+        else:
+            normalized.append(answer)
+    return body.model_copy(update={"answers": normalized})
+
+
+def _derive_session_path(states: list[TrainingStateDTO], body: FinalizeRequestDTO) -> set[str]:
+    """Resolve the canonical learner path from authored transitions and choices."""
+    ordered = sorted(states, key=lambda state: state.order)
+    if not ordered:
+        return set()
+    final_states = [state for state in ordered if state.type == "final"]
+    if len(final_states) != 1:
+        raise FinalizationValidationError("Training path does not contain exactly one final state.")
+    final_state_id = final_states[0].id
+    by_id = {state.id: state for state in ordered}
+    position = {state.id: index for index, state in enumerate(ordered)}
+    answers = {answer.stateId: answer.answerText.strip() for answer in body.answers}
+    path: set[str] = set()
+    current = ordered[0]
+    while current.id not in path:
+        path.add(current.id)
+        navigation = current.navigationConfig or {}
+        option_targets = navigation.get("optionNextStateIds") or {}
+        target_id = None
+        if isinstance(option_targets, dict) and option_targets:
+            selected = answers.get(current.id, "").split(":", 1)[0].strip()
+            if not selected:
+                raise MissingSessionAnswersError([current.id])
+            target_id = option_targets.get(selected)
+            if not target_id:
+                raise FinalizationValidationError("Selected option is not valid for the authored training path.")
+        else:
+            target_id = navigation.get("defaultNextStateId")
+            if not target_id:
+                index = position[current.id]
+                target_id = ordered[index + 1].id if index + 1 < len(ordered) else None
+        if current.id == final_state_id:
+            if target_id:
+                raise FinalizationValidationError("Final training state cannot have an outgoing transition.")
+            return path
+        if not target_id or target_id not in by_id:
+            raise FinalizationValidationError("Training path cannot reach its final state.")
+        current = by_id[target_id]
+    raise FinalizationValidationError("Training path contains a cycle or cannot reach its final state.")
 
 
 def _report_payload(results: list[StructuredScoringResultDTO]) -> dict[str, Any]:
@@ -163,9 +231,9 @@ def _with_live_answers(session_id: str, body: FinalizeRequestDTO, states: list[T
         turns = [str(turn.get("learnerText", "")).strip() for turn in context.get("turns", [])]
         turns = [turn for turn in turns if turn]
         if turns:
-            # The conversation contract bounds turns to 3 x 2000 characters.
+            # Include the extra clarification turn within the existing answer limit.
             # Preserve every accepted learner answer; never score avatar words.
-            text = "\n".join(turns)
+            text = "\n".join(turns)[:DEFAULT_MAX_FINALIZE_ANSWER_CHARS]
             answers.append(FinalizeAnswerDTO(stateId=state.id, answerText=text))
     return body.model_copy(update={"answers": answers})
 
@@ -235,8 +303,9 @@ def finalize_session(session_id: str, body: FinalizeRequestDTO, principal: Princ
             finalization_cache.release_claim(cache_key, owner, delete=True)
             return response
         states = _load_states(client, session.moduleId)
-        effective = _with_live_answers(session_id, body, states)
-        _validate_answers(effective, states)
+        completed_path = _derive_session_path(states, body)
+        effective = _normalize_choice_answers(_with_live_answers(session_id, body, states), states)
+        _validate_answers(effective, states, required_state_ids=completed_path)
         by_state = {answer.stateId: answer.answerText for answer in effective.answers}
         evidence_fingerprint = _fingerprint(effective)
         if payload.get("evidenceFingerprint") not in {None, evidence_fingerprint}:
@@ -248,8 +317,13 @@ def finalize_session(session_id: str, body: FinalizeRequestDTO, principal: Princ
         for state in states:
             if state.id not in by_state:
                 continue
-            rubric = rubric_repository.get_rubric_for_state(working_session.templateId, state.id, state.skillTags)
-            result = saved_results.get(state.id) or scoring_service.score_answer(
+            rubric = rubric_repository.get_rubric_for_state(
+                working_session.templateId,
+                state.id,
+                state.skillTags,
+                authored_rubric=state.rubric,
+            )
+            result = saved_results.get(state.id) or scoring_service.score_state_answer(
                 working_session,
                 state,
                 by_state[state.id],

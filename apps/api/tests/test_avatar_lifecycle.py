@@ -27,7 +27,7 @@ class AvatarLifecycleTests(unittest.TestCase):
     def token(self, avatar_id):
         return LiveAvatarSessionTokenResponseDTO(
             provider="mock", sessionToken="ephemeral", avatarId="avatar", voiceId="voice",
-            quality="medium", sessionTimeoutSec=600,
+            quality="medium", sessionTimeoutSec=240,
             metadata={"avatarSessionId": avatar_id, "wsUrl": "ws://local"},
         )
 

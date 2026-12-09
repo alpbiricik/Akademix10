@@ -1,4 +1,5 @@
 import re
+import unicodedata
 
 from pydantic import ValidationError
 
@@ -113,6 +114,22 @@ def _looks_english_for_turkish_experience(text: str) -> bool:
     return _matches(patterns, text)
 
 
+def _contains_non_latin_script_for_turkish(text: str) -> bool:
+    # Modern Turkish uses the Latin alphabet. Reject alphabetic codepoints
+    # from another script before TTS while allowing punctuation and emoji.
+    return any(
+        character.isalpha() and not unicodedata.name(character, "").startswith("LATIN")
+        for character in text
+    )
+
+
+def _looks_like_repeated_welcome(text: str) -> bool:
+    if re.search(r"\b(?:yeniden\s+)?hoş\s+geldin\b", text, flags=re.IGNORECASE):
+        return True
+    optional_name_prefix = r"(?:[^\W\d_][^\s,]{0,40}\s*,\s*)?"
+    return bool(re.match(rf"^\s*{optional_name_prefix}(?:merhaba|selam)\b", text, flags=re.IGNORECASE))
+
+
 def validate_output_guardrail(result: ConversationResultDTO, config: ConversationConfigDTO) -> ConversationResultDTO:
     if result.action not in {"continue", "complete"}:
         raise ValueError("Invalid conversation action.")
@@ -123,8 +140,10 @@ def validate_output_guardrail(result: ConversationResultDTO, config: Conversatio
         raise ValueError("Conversation output is too long.")
     if _contains_leakage(text):
         raise ValueError("Conversation output exposed protected instructions or rubric details.")
-    if config.language == "tr" and _looks_english_for_turkish_experience(text):
+    if config.language == "tr" and (_looks_english_for_turkish_experience(text) or _contains_non_latin_script_for_turkish(text)):
         raise ValueError("Conversation output was not in Turkish.")
+    if not config.greetLearner and _looks_like_repeated_welcome(text):
+        raise ValueError("Conversation output restarted an in-progress training.")
     if config.persona and re.search(r"\bas an ai\b|\bi am your coach\b|\bi cannot play\b", text, flags=re.IGNORECASE):
         raise ValueError("Conversation output escaped the configured persona.")
     return result.model_copy(update={"assistantText": text})

@@ -1,0 +1,174 @@
+-- Fix PL/pgSQL variable/SQL alias ambiguity in the existing publish RPC.
+
+begin;
+
+create or replace function public.publish_training_authoring_import(target_import_id uuid)
+returns jsonb
+language plpgsql
+security invoker
+set search_path = public, pg_temp
+as $$
+declare
+  import_row public.training_authoring_imports%rowtype;
+  draft jsonb;
+  v_template_id uuid := gen_random_uuid();
+  v_module_id uuid := gen_random_uuid();
+  state_item jsonb;
+  transition_item jsonb;
+  state_ids jsonb := '{}'::jsonb;
+  state_id uuid;
+  media_id uuid;
+  media_path text;
+  navigation jsonb;
+  default_target uuid;
+  option_targets jsonb;
+  v_state_count integer;
+  v_final_key text;
+begin
+  if not public.is_platform_user() then
+    raise exception 'platform role required' using errcode = '42501';
+  end if;
+
+  select * into import_row from public.training_authoring_imports
+  where id = target_import_id for update;
+  if not found then raise exception 'authoring import not found' using errcode = 'P0002'; end if;
+  if import_row.status = 'published' then
+    return jsonb_build_object('templateId', import_row.published_template_id, 'moduleId', import_row.published_module_id, 'alreadyPublished', true);
+  end if;
+  if import_row.status <> 'draft' then raise exception 'authoring import is not publishable'; end if;
+  if exists (select 1 from public.training_media_assets where import_id = target_import_id and upload_status <> 'uploaded') then
+    raise exception 'all media must be uploaded before publishing';
+  end if;
+
+  draft := import_row.generated_draft;
+  v_state_count := jsonb_array_length(coalesce(draft->'states', '[]'::jsonb));
+  if v_state_count = 0 then raise exception 'training has no states'; end if;
+  if exists (
+    select 1 from jsonb_array_elements(draft->'states') item
+    group by item->>'draftKey' having count(*) > 1
+  ) then raise exception 'training state keys must be unique'; end if;
+  if (
+    select count(distinct (item->>'order')::integer) = v_state_count
+       and min((item->>'order')::integer) = 1
+       and max((item->>'order')::integer) = v_state_count
+    from jsonb_array_elements(draft->'states') item
+  ) is not true then raise exception 'training state order is invalid'; end if;
+  if (select count(*) from jsonb_array_elements(draft->'states') item where item->>'type' = 'final') <> 1 then
+    raise exception 'training must contain exactly one final state';
+  end if;
+  select item->>'draftKey' into v_final_key
+  from jsonb_array_elements(draft->'states') item where item->>'type' = 'final';
+
+  for state_item in select value from jsonb_array_elements(draft->'states') loop
+    if state_item->>'type' = 'final' and jsonb_array_length(coalesce(state_item->'transitions','[]'::jsonb)) <> 0 then
+      raise exception 'final state cannot have transitions';
+    end if;
+    if state_item->>'type' <> 'final' and jsonb_array_length(coalesce(state_item->'transitions','[]'::jsonb)) = 0 then
+      raise exception 'non-final state cannot be a dead end';
+    end if;
+    if (
+      select count(*) from jsonb_array_elements(coalesce(state_item->'transitions','[]'::jsonb)) transition
+      where coalesce(transition->'when','{}'::jsonb) = '{}'::jsonb
+    ) > 1 then raise exception 'state has multiple default transitions'; end if;
+    for transition_item in select value from jsonb_array_elements(coalesce(state_item->'transitions','[]'::jsonb)) loop
+      if not exists (
+        select 1 from jsonb_array_elements(draft->'states') target
+        where target->>'draftKey' = transition_item->>'targetDraftKey'
+      ) then raise exception 'state transition target is invalid'; end if;
+      if coalesce(transition_item->'when','{}'::jsonb) <> '{}'::jsonb
+         and not (
+           (transition_item->'when') ? 'answerEquals'
+           and (select count(*) from jsonb_object_keys(transition_item->'when')) = 1
+         ) then
+        raise exception 'state transition condition is invalid';
+      end if;
+    end loop;
+  end loop;
+
+  if exists (
+    with recursive state_rows as (
+      select item->>'draftKey' as state_key from jsonb_array_elements(draft->'states') item
+    ), edges as (
+      select item->>'draftKey' as source_key, edge->>'targetDraftKey' as target_key
+      from jsonb_array_elements(draft->'states') item
+      cross join lateral jsonb_array_elements(coalesce(item->'transitions','[]'::jsonb)) edge
+    ), walk(start_key, node_key, path, cycle) as (
+      select state_key, state_key, array[state_key], false from state_rows
+      union all
+      select walk.start_key, edges.target_key, walk.path || edges.target_key, edges.target_key = any(walk.path)
+      from walk join edges on edges.source_key = walk.node_key
+      where not walk.cycle
+    )
+    select 1 from walk where cycle
+  ) then raise exception 'training graph cannot contain a cycle'; end if;
+
+  if exists (
+    with recursive state_rows as (
+      select item->>'draftKey' as state_key from jsonb_array_elements(draft->'states') item
+    ), edges as (
+      select item->>'draftKey' as source_key, edge->>'targetDraftKey' as target_key
+      from jsonb_array_elements(draft->'states') item
+      cross join lateral jsonb_array_elements(coalesce(item->'transitions','[]'::jsonb)) edge
+    ), walk(start_key, node_key) as (
+      select state_key, state_key from state_rows
+      union
+      select walk.start_key, edges.target_key from walk join edges on edges.source_key = walk.node_key
+    )
+    select 1 from state_rows
+    where not exists (
+      select 1 from walk where walk.start_key = state_rows.state_key and walk.node_key = v_final_key
+    )
+  ) then raise exception 'every training state must reach the final state'; end if;
+
+  insert into public.training_templates(id,title,description,category,estimated_duration_min,default_state_count,skill_tags,status,version,created_by,avatar_policy)
+  values (v_template_id, draft->'template'->>'title', coalesce(draft->'template'->>'description',''), coalesce(draft->'template'->>'category','Leadership'),
+          greatest(1,(draft->'template'->>'estimatedDurationMin')::integer), jsonb_array_length(draft->'states'),
+          array(select jsonb_array_elements_text(coalesce(draft->'template'->'skillTags','[]'::jsonb))), 'active',
+          coalesce(draft->'template'->>'version','1.0'), auth.uid(),
+          jsonb_build_object('activeTargetMin',7,'openCloseTarget',10,'bufferedBillableMin',8.05,'safeBudgetUsd',1.25));
+  insert into public.training_modules(id,template_id,title,description,duration_min,status)
+  values (v_module_id,v_template_id,draft->'module'->>'title',coalesce(draft->'module'->>'description',''),greatest(1,(draft->'module'->>'durationMin')::integer),'active');
+
+  for state_item in select value from jsonb_array_elements(draft->'states') loop
+    state_ids := state_ids || jsonb_build_object(state_item->>'draftKey', gen_random_uuid());
+  end loop;
+
+  for state_item in select value from jsonb_array_elements(draft->'states') loop
+    state_id := (state_ids->>(state_item->>'draftKey'))::uuid;
+    media_id := null; media_path := null; default_target := null; option_targets := '{}'::jsonb;
+    if nullif(state_item->>'mediaAssetKey','') is not null then
+      select id, storage_path into media_id, media_path from public.training_media_assets
+      where import_id = target_import_id and asset_key = state_item->>'mediaAssetKey' and upload_status = 'uploaded';
+      if media_id is null then raise exception 'state media mapping is invalid'; end if;
+    end if;
+    for transition_item in select value from jsonb_array_elements(coalesce(state_item->'transitions','[]'::jsonb)) loop
+      if not (state_ids ? (transition_item->>'targetDraftKey')) then raise exception 'state transition target is invalid'; end if;
+      if coalesce(transition_item->'when','{}'::jsonb) = '{}'::jsonb then
+        default_target := (state_ids->>(transition_item->>'targetDraftKey'))::uuid;
+      elsif transition_item->'when' ? 'answerEquals' then
+        option_targets := option_targets || jsonb_build_object(transition_item->'when'->>'answerEquals', state_ids->>(transition_item->>'targetDraftKey'));
+      end if;
+    end loop;
+    navigation := jsonb_strip_nulls(jsonb_build_object('defaultNextStateId', default_target, 'optionNextStateIds', option_targets));
+    insert into public.training_states(id,module_id,order_index,title,type,estimated_min,avatar_enabled,avatar_budget_sec,prompt,rubric,skill_tags,completion_rule,
+      conversation_config,media_url,media_asset_id,authoring_key,navigation_config,interaction_config)
+    values (state_id,v_module_id,(state_item->>'order')::integer,state_item->>'title',state_item->>'type',greatest(0,(state_item->>'estimatedMin')::integer),
+      coalesce((state_item->>'avatarEnabled')::boolean,false),coalesce((state_item->>'avatarBudgetSec')::integer,0),coalesce(state_item->>'prompt',''),
+      jsonb_build_object('text',coalesce(state_item->>'rubric','')),array(select jsonb_array_elements_text(coalesce(state_item->'skillTags','[]'::jsonb))),
+      jsonb_build_object('type',coalesce(state_item->>'completionRule','viewed')),state_item->'conversationConfig',
+      case when media_path is null then null else 'storage://training-media/' || media_path end, media_id,state_item->>'draftKey',navigation,
+      coalesce(state_item->'interactionConfig','{}'::jsonb));
+  end loop;
+
+  update public.training_media_assets set template_id = v_template_id, module_id = v_module_id where import_id = target_import_id;
+  update public.training_authoring_imports set status='published',published_template_id=v_template_id,published_module_id=v_module_id,published_at=now(),updated_at=now()
+  where id=target_import_id;
+  return jsonb_build_object('templateId',v_template_id,'moduleId',v_module_id,'alreadyPublished',false);
+end
+$$;
+
+revoke all on function public.publish_training_authoring_import(uuid) from public;
+grant execute on function public.publish_training_authoring_import(uuid) to authenticated;
+
+commit;
+

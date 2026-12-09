@@ -1,5 +1,7 @@
-import { apiGet, apiPost } from "@/lib/api/client";
+import { apiGet, apiPatch, apiPost } from "@/lib/api/client";
+import { apiUpload } from "@/lib/api/upload";
 import type { CompanyDTO, PlatformAggregateReportDTO, TrainingTemplateDTO } from "@/lib/contracts/dtos";
+import type { TrainingImportDraftUpdateDTO, TrainingImportDTO } from "@/lib/contracts/training-authoring";
 
 export const BROWSER_ASSIGNMENTS_STORAGE_KEY = "akademx10.assignedTrainings";
 
@@ -21,6 +23,32 @@ export async function getPlatformDashboardSummary() {
 
 export function getPlatformTemplates() {
   return apiGet<TrainingTemplateDTO[]>("/api/platform/templates");
+}
+
+export function importTrainingPackage(archive: File, onProgress?: (percentage: number | null) => void) {
+  const formData = new FormData();
+  formData.append("archive", archive, archive.name);
+  return apiUpload<TrainingImportDTO>("/api/platform/templates/import-package", formData, { onProgress });
+}
+
+export function getTrainingImport(importId: string) {
+  return apiGet<TrainingImportDTO>(`/api/platform/template-imports/${encodeURIComponent(importId)}`);
+}
+
+export function getTrainingImports() {
+  return apiGet<TrainingImportDTO[]>("/api/platform/template-imports?limit=20");
+}
+
+export function validateTrainingImport(importId: string) {
+  return apiPost<TrainingImportDTO>(`/api/platform/template-imports/${encodeURIComponent(importId)}/validate`);
+}
+
+export function updateTrainingImport(importId: string, draft: TrainingImportDraftUpdateDTO) {
+  return apiPatch<TrainingImportDTO>(`/api/platform/template-imports/${encodeURIComponent(importId)}`, draft);
+}
+
+export function publishTrainingImport(importId: string) {
+  return apiPost<TrainingImportDTO>(`/api/platform/template-imports/${encodeURIComponent(importId)}/publish`);
 }
 
 export function getPlatformCompanies() {

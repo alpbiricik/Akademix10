@@ -12,6 +12,8 @@ export interface ApiRequestOptions {
 
 export interface SessionStateUpdatePayload {
   action: "complete" | "next" | "previous";
+  selectedOption?: string;
+  nextStateId?: string;
 }
 
 export interface SessionAnswerPayload {

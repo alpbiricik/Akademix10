@@ -110,7 +110,7 @@ class HeyGenLiveAvatarProvider:
         avatar_id: str = "",
         voice_id: str = "",
         quality: str = "medium",
-        timeout_sec: int = 600,
+        timeout_sec: int = 240,
     ) -> None:
         if not api_key:
             raise LiveAvatarConfigurationError("HeyGen LiveAvatar requires a server-side API key.")

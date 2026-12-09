@@ -1,7 +1,32 @@
+import json
+
 from app.schemas.dtos import RubricCriterionDTO, RubricDimensionDTO, RubricDTO
 
 
-def get_rubric_for_state(template_id: str, state_id: str, skill_tags: list[str] | None = None) -> RubricDTO:
+def get_rubric_for_state(
+    template_id: str,
+    state_id: str,
+    skill_tags: list[str] | None = None,
+    authored_rubric: str | None = None,
+) -> RubricDTO:
+    if authored_rubric:
+        try:
+            payload = json.loads(authored_rubric)
+            dimensions = [RubricDimensionDTO.model_validate(item) for item in payload.get("dimensions", [])]
+            if dimensions:
+                return RubricDTO(
+                    id=f"rubric-{template_id}-{state_id}-authored",
+                    version=str(payload.get("version") or "1.0"),
+                    templateId=template_id,
+                    stateIds=[state_id],
+                    dimensions=dimensions,
+                    criticalFailureRules=[str(item) for item in payload.get("criticalFailureRules", [])],
+                )
+        except (TypeError, ValueError, json.JSONDecodeError):
+            # Existing trainings may contain a plain-text rubric. Keep their
+            # current generic behavior; newly authored drafts validate JSON
+            # rubrics before publication.
+            pass
     resolved_skill_tags = skill_tags or ["Communication", "Empathy", "Confidence"]
     return RubricDTO(
         id=f"rubric-{template_id}-v1",

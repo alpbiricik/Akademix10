@@ -103,6 +103,9 @@ def state_from_row(row: dict[str, Any]) -> TrainingStateDTO:
         skillTags=row.get("skill_tags") or [],
         completionRule=_completion_rule(row.get("completion_rule")),
         conversationConfig=ConversationConfigDTO.model_validate(conversation_config) if isinstance(conversation_config, dict) else None,
+        mediaUrl=row.get("media_url") or None,
+        navigationConfig=row.get("navigation_config") if isinstance(row.get("navigation_config"), dict) else {},
+        interactionConfig=row.get("interaction_config") if isinstance(row.get("interaction_config"), dict) else {},
     )
 
 
@@ -120,6 +123,8 @@ def enrollment_from_row(row: dict[str, Any]) -> EnrollmentDTO:
         assignmentId=row["assignment_id"],
         templateId=row.get("template_id") or "",
         moduleId=row["module_id"],
+        templateTitle=row.get("template_title") or "",
+        moduleTitle=row.get("module_title") or "",
         status=status_map.get(row.get("status"), "assigned"),
         assignedAt=row.get("assigned_at") or "",
         completedAt=row.get("completed_at"),

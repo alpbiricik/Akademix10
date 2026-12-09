@@ -70,6 +70,8 @@ export function LearnerReportWorkspace({ sessionId }: { sessionId: string }) {
     }
   }, [sessionId]);
 
+  const trainingLabel = state.status === "success" ? state.data.report?.trainingTemplate.label : null;
+
   useEffect(() => {
     void load();
     return () => {
@@ -79,11 +81,12 @@ export function LearnerReportWorkspace({ sessionId }: { sessionId: string }) {
 
   return (
     <ReportSurface
-      eyebrow="Learner report"
-      title="Session scoring report"
-      description="Your scored practice states, skill impact, and next actions from the current report snapshot."
+      eyebrow="Eğitim raporun"
+      title={`${trainingLabel || "Eğitim"} değerlendirmesi`}
+      description="Yanıtlarının hangi ölçütlerle değerlendirildiğini, güçlü taraflarını ve sonraki gelişim adımlarını burada görebilirsin."
       state={state}
       onRetry={load}
+      retryLabel="Yenile"
     >
       {state.status === "success" ? <LearnerReportContent report={state.data.report} scoringResults={state.data.scoringResults} /> : null}
     </ReportSurface>
@@ -209,29 +212,45 @@ export function PlatformReportsWorkspace() {
 }
 
 function LearnerReportContent({ report, scoringResults }: { report: LearnerSessionReportDTO | null; scoringResults: StructuredScoringResultDTO[] }) {
-  if (!report) return <EmptyState title="No structured report yet" description="Complete and submit a scored practice state to create a session report." />;
+  if (!report) return <EmptyState title="Henüz rapor oluşmadı" description="Eğitimi tamamladığında değerlendirme raporun burada görünecek." />;
 
   return (
     <div className="space-y-6">
-      <StatusNotices coverage={report.coverage} />
+      <StatusNotices coverage={report.coverage} learner />
+      {report.development ? (
+        <Card className="rounded-lg border-teal-200">
+          <CardHeader><CardTitle>Kişisel gelişim geri bildirimin</CardTitle></CardHeader>
+          <CardContent className="space-y-3 text-sm leading-6 text-slate-700">
+            <p>{report.development.summary}</p>
+            <p><strong>Gelişim potansiyelin</strong> — {report.development.potential}</p>
+            <ol className="list-decimal space-y-1 pl-5">
+              {report.development.actions.map((action) => <li key={action}>{action}</li>)}
+            </ol>
+          </CardContent>
+        </Card>
+      ) : null}
       <div className="grid gap-4 md:grid-cols-4">
-        <MetricCard label="Overall score" value={formatScore(report.overallScore)} />
-        <MetricCard label="Scoring coverage" value={formatPercent(report.coverage.scoringCoverage)} />
-        <MetricCard label="Evaluated states" value={`${report.evaluatedStateCount}/${report.coverage.expectedStateCount}`} />
-        <MetricCard label="Generated" value={formatDate(report.generatedAt)} />
+        <MetricCard label="Genel puan" value={formatScore(report.overallScore)} />
+        <MetricCard label="Değerlendirme kapsamı" value={formatPercent(report.coverage.scoringCoverage)} />
+        <MetricCard label="Değerlendirilen yanıt" value={`${report.evaluatedStateCount}/${report.coverage.expectedStateCount}`} />
+        <MetricCard label="Rapor tarihi" value={formatDate(report.generatedAt)} />
       </div>
+      <ScoreExplanationCard
+        evaluatedCount={report.evaluatedStateCount}
+        dimensionNames={report.dimensionSummaries.map((dimension) => dimension.name)}
+      />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-6">
-          <BarListCard title="Dimension summary" items={report.dimensionSummaries} getLabel={(item) => item.name} getValue={(item) => item.averageScore} />
-          <BarListCard title="Skill impact" items={report.skillSummaries} getLabel={(item) => item.skill} getValue={(item) => item.averageScore} getDetail={(item) => `Avg impact +${item.averageDelta}`} />
+          <BarListCard title="Değerlendirme boyutları" items={report.dimensionSummaries} getLabel={(item) => item.name} getValue={(item) => item.averageScore} getDetail={(item) => `${item.resultCount} yanıttaki ortalama`} />
+          <BarListCard title="Beceri gelişimi" items={report.skillSummaries} getLabel={(item) => item.skill} getValue={(item) => item.averageScore} getDetail={(item) => `Ortalama gelişim etkisi +${item.averageDelta}`} />
           <ScoringDetailCard scoringResults={scoringResults} />
         </div>
         <div className="space-y-6">
-          <ListCard title="Strengths" items={report.strengths} />
-          <ListCard title="Improvement areas" items={report.improvementAreas} />
-          <ListCard title="Recommended next actions" items={report.recommendedNextActions.map(formatAction)} />
-          <GuardrailCard total={report.guardrailSummary.totalFlags} codes={report.guardrailSummary.codes} />
-          <VersionCard schemaVersion={report.schemaVersion} sourceVersions={report.sourceScoringSchemaVersions} generatedAt={report.generatedAt} />
+          <ListCard title="Güçlü yönlerin" items={report.strengths} />
+          <ListCard title="Gelişim alanların" items={report.improvementAreas} />
+          <ListCard title="Önerilen sonraki adımlar" items={report.recommendedNextActions.map(formatAction)} />
+          <GuardrailCard total={report.guardrailSummary.totalFlags} codes={report.guardrailSummary.codes} learner />
+          <VersionCard schemaVersion={report.schemaVersion} sourceVersions={report.sourceScoringSchemaVersions} generatedAt={report.generatedAt} learner />
         </div>
       </div>
     </div>
@@ -280,19 +299,19 @@ function PlatformReportContent({ report }: { report: PlatformAggregateReportDTO 
   );
 }
 
-function ReportSurface<T>({ eyebrow, title, description, state, controls, children, onRetry }: { eyebrow: string; title: string; description: string; state: LoadState<T>; controls?: ReactNode; children: ReactNode; onRetry: () => void }) {
+function ReportSurface<T>({ eyebrow, title, description, state, controls, children, onRetry, retryLabel = "Retry" }: { eyebrow: string; title: string; description: string; state: LoadState<T>; controls?: ReactNode; children: ReactNode; onRetry: () => void; retryLabel?: string }) {
   return (
     <div className="space-y-6">
-      <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="workspace-intro">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-sm font-semibold uppercase tracking-wide text-teal-700">{eyebrow}</p>
             <h1 className="mt-2 text-3xl font-semibold">{title}</h1>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">{description}</p>
           </div>
-          <Button type="button" variant="outline" onClick={onRetry} aria-label="Retry report request">
+          <Button type="button" variant="outline" onClick={onRetry} aria-label={retryLabel}>
             <RefreshCw className="h-4 w-4" />
-            Retry
+            {retryLabel}
           </Button>
         </div>
       </section>
@@ -379,13 +398,22 @@ function BarListCard<T>({ title, items, getLabel, getValue, getDetail }: { title
 function ScoringDetailCard({ scoringResults }: { scoringResults: StructuredScoringResultDTO[] }) {
   return (
     <Card className="rounded-lg border-slate-200">
-      <CardHeader><CardTitle>Scored state details</CardTitle></CardHeader>
+      <CardHeader>
+        <CardTitle>Yanıt bazında değerlendirme</CardTitle>
+        <p className="text-sm leading-6 text-slate-600">Her bölümün puanını, alt boyutlarını ve sana özel geri bildirimi inceleyebilirsin.</p>
+      </CardHeader>
       <CardContent className="space-y-4">
         {scoringResults.length ? scoringResults.map((result) => (
           <div key={`${result.sessionId}-${result.stateId}`} className="rounded-md border border-slate-200 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-medium text-slate-950">{result.stateId}</p>
-              <Badge className="bg-teal-50 text-teal-800">Overall {result.overallScore}/100</Badge>
+              <div>
+                <p className="font-medium text-slate-950">{result.stateTitle || "Değerlendirilen yanıt"}</p>
+                <p className="mt-1 text-xs text-slate-500">
+                  {result.stateOrder ? `Adım ${result.stateOrder} · ` : ""}
+                  {result.evaluationMethod === "authored_choice" ? "Seçenek anahtarıyla değerlendirildi" : "AI rubriğiyle değerlendirildi"}
+                </p>
+              </div>
+              <Badge className="bg-teal-50 text-teal-800">{result.overallScore}/100</Badge>
             </div>
             <p className="mt-2 text-sm leading-6 text-slate-600">{result.conciseLearnerFeedback}</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -398,8 +426,13 @@ function ScoringDetailCard({ scoringResults }: { scoringResults: StructuredScori
                 </div>
               ))}
             </div>
+            {result.improvementAreas.length ? (
+              <div className="mt-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
+                <span className="font-medium">Gelişim önerisi: </span>{result.improvementAreas.join(" ")}
+              </div>
+            ) : null}
           </div>
-        )) : <p className="text-sm text-slate-500">No scored states are available for this session yet.</p>}
+        )) : <p className="text-sm text-slate-500">Bu oturum için değerlendirilmiş bir yanıt bulunmuyor.</p>}
       </CardContent>
     </Card>
   );
@@ -416,7 +449,31 @@ function ListCard({ title, items }: { title: string; items: string[] }) {
   );
 }
 
-function StatusNotices({ coverage }: { coverage: ReportCoverageDTO }) {
+function ScoreExplanationCard({ evaluatedCount, dimensionNames }: { evaluatedCount: number; dimensionNames: string[] }) {
+  const dimensions = dimensionNames.length
+    ? new Intl.ListFormat("tr-TR", { style: "long", type: "conjunction" }).format(dimensionNames)
+    : "eğitim için tanımlanan değerlendirme boyutları";
+  return (
+    <Card className="rounded-lg border-teal-200 bg-teal-50/60">
+      <CardContent className="p-5 text-sm leading-6 text-slate-700">
+        <p className="font-semibold text-slate-950">Puanın nasıl hesaplandı?</p>
+        <p className="mt-1">
+          {evaluatedCount} yanıtın; {dimensions} boyutlarında değerlendirildi.
+          Genel puan, yanıt puanlarının ortalamasıdır. Bu sonuç bir geçme veya kalma kararı değildir; gelişim alanlarını görünür kılar.
+        </p>
+      </CardContent>
+    </Card>
+  );
+}
+
+function StatusNotices({ coverage, learner = false }: { coverage: ReportCoverageDTO; learner?: boolean }) {
+  if (learner) {
+    return coverage.isPartial ? (
+      <Notice tone="amber" text={`Rapor kısmi: ${coverage.missingStateIds.length} yanıt henüz değerlendirilemedi.`} />
+    ) : (
+      <Notice tone="green" text="Eğitim yolundaki tüm değerlendirilebilir yanıtlar rapora dahil edildi." />
+    );
+  }
   return (
     <div className="grid gap-3 md:grid-cols-2">
       {coverage.isPartial ? <Notice tone="amber" text={`Partial report: ${coverage.missingStateIds.length} states do not have scores yet.`} /> : <Notice tone="green" text="Report coverage is complete for the available scored snapshot." />}
@@ -430,25 +487,27 @@ function Notice({ text, tone }: { text: string; tone: "amber" | "green" }) {
   return <div className={`rounded-lg border p-4 text-sm ${className}`}><AlertTriangle className="mr-2 inline h-4 w-4" />{text}</div>;
 }
 
-function GuardrailCard({ total, codes }: { total: number; codes: string[] }) {
+function GuardrailCard({ total, codes, learner = false }: { total: number; codes: string[]; learner?: boolean }) {
   return (
     <Card className="rounded-lg border-slate-200">
-      <CardHeader><CardTitle className="flex items-center gap-2"><ShieldCheck className="h-5 w-5 text-teal-700" />Guardrail summary</CardTitle></CardHeader>
+      <CardHeader><CardTitle className="flex items-center gap-2"><ShieldCheck className="h-5 w-5 text-teal-700" />{learner ? "Değerlendirme güvenliği" : "Guardrail summary"}</CardTitle></CardHeader>
       <CardContent className="text-sm text-slate-600">
-        {total === 0 ? "No guardrail flags in this report snapshot." : `${total} flags: ${codes.join(", ")}`}
+        {total === 0
+          ? (learner ? "Yanıtlarında değerlendirme güvenliğini etkileyen bir durum tespit edilmedi." : "No guardrail flags in this report snapshot.")
+          : `${total} flags: ${codes.join(", ")}`}
       </CardContent>
     </Card>
   );
 }
 
-function VersionCard({ schemaVersion, sourceVersions, generatedAt }: { schemaVersion: string; sourceVersions: string[]; generatedAt: string }) {
+function VersionCard({ schemaVersion, sourceVersions, generatedAt, learner = false }: { schemaVersion: string; sourceVersions: string[]; generatedAt: string; learner?: boolean }) {
   return (
     <Card className="rounded-lg border-slate-200">
-      <CardHeader><CardTitle className="flex items-center gap-2"><BarChart3 className="h-5 w-5 text-teal-700" />Report metadata</CardTitle></CardHeader>
+      <CardHeader><CardTitle className="flex items-center gap-2"><BarChart3 className="h-5 w-5 text-teal-700" />{learner ? "Rapor bilgisi" : "Report metadata"}</CardTitle></CardHeader>
       <CardContent className="space-y-2 text-sm text-slate-600">
-        <p>Report schema {schemaVersion}</p>
-        <p>Scoring schema {sourceVersions.join(", ") || "none yet"}</p>
-        <p>Generated {formatDate(generatedAt)}</p>
+        <p>{learner ? "Rapor sürümü" : "Report schema"} {schemaVersion}</p>
+        <p>{learner ? "Puanlama sürümü" : "Scoring schema"} {sourceVersions.join(", ") || (learner ? "henüz yok" : "none yet")}</p>
+        <p>{learner ? "Oluşturulma tarihi" : "Generated"} {formatDate(generatedAt)}</p>
       </CardContent>
     </Card>
   );
@@ -535,9 +594,15 @@ function formatPercent(value: number | null | undefined) {
 }
 
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(new Date(value));
+  return new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
 }
 
 function formatAction(value: string) {
-  return value.replaceAll("_", " ");
+  const labels: Record<string, string> = {
+    continue: "Güçlü yaklaşımı sonraki uygulamada sürdür",
+    retry_state: "Bu davranışı daha somut bir örnekle yeniden çalış",
+    review_feedback: "Geri bildirimi inceleyip alternatif bir tepki planla",
+    complete_state: "Belirlediğin davranışı iş ortamında uygula ve sonucunu gözlemle",
+  };
+  return labels[value] ?? value.replaceAll("_", " ");
 }

@@ -78,6 +78,9 @@ class ReportGenerationServiceTests(unittest.TestCase):
         self.assertEqual(report.overallScore, 85)
         self.assertEqual(report.evaluatedStateCount, 2)
         self.assertEqual(report.trainingTemplate.version, "1.0")
+        self.assertEqual(3, report.coverage.expectedStateCount)
+        self.assertEqual(2, report.coverage.evaluatedStateCount)
+        self.assertEqual(1, len(report.coverage.missingStateIds))
 
     def test_company_aggregate_report_generation(self):
         report = reports.generate_company_aggregate_report(

@@ -7,6 +7,7 @@ from unittest.mock import MagicMock, patch
 
 from app.main import app
 from app.core import auth
+from app.core.auth import Principal
 from app.routers import learner
 from app.services.conversation_cache import conversation_cache
 from app.services.finalization_cache import finalization_cache
@@ -44,7 +45,7 @@ class Phase4RouteTests(unittest.TestCase):
         self.role = "learner"
         def select(table, query):
             if table == "users":
-                return [{"id": self.session.userId, "role": self.role, "status": "active"}]
+                return [{"id": self.session.userId, "full_name": "Ayşe Yılmaz", "role": self.role, "status": "active"}]
             return [{"company_id": self.session.companyId}]
         self.auth_client.select.side_effect = select
         for p in [patch.object(auth, "verify_access_token", return_value={"id": self.session.userId}),
@@ -72,6 +73,65 @@ class Phase4RouteTests(unittest.TestCase):
                 if table == "users" else [{"company_id": "other-company"}])
             for suffix in ["/voice/metrics", "/report", "/scoring-results"]:
                 self.assertIn(request("GET", self.base + suffix)[0], [403, 404])
+
+    def test_latest_report_alias_resolves_the_newest_visible_report_session(self):
+        principal = Principal(
+            user_id=self.session.userId,
+            role="learner",
+            company_id=self.session.companyId,
+            access_token="test-jwt",
+        )
+
+        def select(table, query):
+            if table == "reports":
+                self.assertIn(f"learner_id=eq.{self.session.userId}", query)
+                self.assertIn("order=generated_at.desc", query)
+                return [{"session_id": self.session.id}]
+            if table == "training_sessions":
+                self.assertIn(f"id=eq.{self.session.id}", query)
+                return [{"id": self.session.id, "learner_id": self.session.userId, "company_id": self.session.companyId}]
+            if table == "session_usage":
+                return []
+            return []
+
+        self.client.select.side_effect = select
+        with patch.object(learner, "session_from_row", return_value=self.session):
+            loaded = learner._load_session(self.client, "latest-report", principal, allow_abandoned=True)
+        self.assertEqual(loaded.id, self.session.id)
+
+    def test_report_dimension_names_are_canonicalized_by_id_not_array_order(self):
+        from app.schemas.dtos import DimensionScoreDTO, ProviderMetadataDTO, StructuredScoringResultDTO
+
+        self.state.rubric = json.dumps({"dimensions": [
+            {"id": "safety", "name": "Psikolojik güven"},
+            {"id": "accountability", "name": "Hesap verebilirlik"},
+        ]})
+        result = StructuredScoringResultDTO(
+            sessionId=self.session.id,
+            stateId=self.state.id,
+            answerRef="answer-ref",
+            rubricId="rubric-id",
+            rubricVersion="1.0",
+            overallScore=70,
+            dimensionScores=[
+                DimensionScoreDTO(dimensionId="accountability", name="Accountability", score=60, rationale=""),
+                DimensionScoreDTO(dimensionId="safety", name="Safety", score=80, rationale=""),
+            ],
+            conciseLearnerFeedback="Feedback",
+            strengths=[],
+            improvementAreas=[],
+            recommendedNextAction="continue",
+            skillImpacts=[],
+            providerMetadata=ProviderMetadataDTO(provider="test", model="test"),
+            generatedAt="2026-10-20T00:00:00Z",
+        )
+
+        enriched = learner._enrich_scoring_results([result], [self.state])[0]
+
+        self.assertEqual(
+            [("accountability", "Hesap verebilirlik", 60), ("safety", "Psikolojik güven", 80)],
+            [(item.dimensionId, item.name, item.score) for item in enriched.dimensionScores],
+        )
 
     def test_numeric_metrics_reject_content_and_unknown_fields(self):
         with patch.object(learner, "_client", return_value=self.client), \
@@ -129,7 +189,7 @@ class Phase4RouteTests(unittest.TestCase):
             status, body = request("POST", self.base + "/voice/opening/prepare", {"stateId": self.state.id})
             self.assertEqual(status, 200)
             self.assertEqual(body["preparedOpeningId"], "prepared")
-            prepare.assert_called_once_with(self.session, self.state)
+            prepare.assert_called_once_with(self.session, self.state, learner_name="Ayşe Yılmaz")
             avatar.assert_not_called()
 
     def test_nonretryable_conversation_quota_preserves_answer_without_retry(self):
