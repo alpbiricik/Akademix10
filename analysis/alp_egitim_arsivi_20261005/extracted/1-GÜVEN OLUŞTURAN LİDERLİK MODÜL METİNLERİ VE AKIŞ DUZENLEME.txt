@@ -1,0 +1,358 @@
+# 1-GÜVEN OLUŞTURAN LİDERLİK MODÜL METİNLERİ VE AKIŞ DUZENLEME.docx
+
+## PARAGRAPHS
+P001 [Normal] MODÜL 2 — GÜVEN OLUŞTURAN LİDERLİK
+P002 [Heading 3] Güven Oluşturan Liderlik
+P003 [Normal (Web)] Modül 2 video 1 /Açılış-Tanışma videosu
+P004 [Normal (Web)] AkademiX10 Güven Oluşturan Liderlik Eğitimimize hoş geldin. (Farklı eklemeler de olacak.)
+P005 [Normal (Web)] Seninle farklı modüllerde tanışmış olabiliriz, ancak bu yeni bir eğitim, o sebeple hadi yeniden tanışalım. (bu kısmı modülleri tamamını alan için nasıl değiştirmek lazım bir bakalım, her defasında isim istemesek mi acaba?)
+P006 [Normal (Web)] Tanışma AI
+P007 [Normal (Web)] Benimle ismini paylaşabilir misin?
+P008 [Normal (Web)] Katılımcı: kendi yanıtını verir.
+P009 [Normal (Web)] Bu eğitimden beklentilerin nedir?
+P010 [Normal (Web)] Katılımcı: kendi yanıtını verir.
+P011 [Normal (Web)] Modül 2 video 2
+P012 [Normal (Web)] Tanıştığımıza memnun oldum.
+P013 [Normal (Web)] Liderlikle ilgili sıklıkla tekrar ettiğimiz bir cümle vardır. Bir lider olarak yalnızca ne yaptığımız değil, davranışlarımızın insanlarda nasıl bir etki yarattığı da önemli.
+P014 [Normal (Web)] Şimdi bu etkinin belki de en temel olanlarından biriyle devam etmek istiyorum:
+P015 [Normal (Web)] Güven.
+P016 [Normal (Web)] Çünkü bir ekipte pek çok şeyi kurabilirsiniz. İyi süreçleriniz olabilir. Net hedefleriniz olabilir. Çok yetkin çalışanlarınız olabilir. Güçlü sistemleriniz olabilir. Ama insanlar birbirlerine ve özellikle liderlerine güvenmiyorsa, bütün bunların etkisi bir noktada sınırlanmaya başlar.
+P017 [Normal (Web)] Önce biraz düşünelim.
+P018 [Normal (Web)] AI: Güven oluşturan lider dediğimizde senin aklına gelen ilk şey nedir?
+P019 [Normal (Web)] Katılımcı: kendi yanıtını verir.
+P020 [Normal (Web)] AI: Peki, bir liderin bu davranışı gerçekten gösterdiğini sana ne hissettirir ya da nasıl anlarsın?
+P021 [Normal (Web)] Katılımcı: kendi yanıtını verir.
+P022 [Normal (Web)] AI: Peki, kendi liderliğini düşündüğünde, bunların ne kadarını zaten yaptığını düşünüyorsun?
+P023 [Normal (Web)] Katılımcı: kendi yanıtını verir.
+P024 [Normal (Web)] Modül 2 video 3
+P025 [Normal (Web)] Şimdi gel, güvenin neden bu kadar önemli olduğuna bakalım. Güven neden bu kadar önemli?
+P026 [Normal (Web)] Şöyle düşün. Yöneticine güvendiğin bir ortamda hata yaptığında ne yaparsın? Muhtemelen daha rahat söylersin. Bir konuda farklı düşündüğünde fikrini daha rahat ifade edersin. Bir şeyi bilmediğinde “Bilmiyorum.” demekten daha az çekinirsin. Bir risk gördüğünde dile getirirsin. Yardıma ihtiyacın olduğunda yardım istersin.
+P027 [Normal (Web)] Şimdi tersini düşün. Yöneticine güvenmiyorsun. Hata yaptın. Ne yaparsın? Belki önce hatayı kendin çözmeye çalışırsın. Belki biraz beklersin. Belki kimsenin fark etmemesini umarsın. Toplantıda farklı bir fikrin vardır ama söylemezsin. Bir kararda risk görürsün ama sesini çıkarmazsın. Ve işte güven konusu tam burada liderlik konusu haline geliyor.
+P028 [Normal (Web)] Çünkü güvensizliğin olduğu bir ekipte insanlar yalnızca kendilerini korumaya başlamazlar; bilgi akışı da bozulmaya başlar.
+P029 [Normal (Web)] Lider, bilmesi gereken şeyleri daha geç öğrenir. Bazen hiç öğrenmez.
+P030 [Normal (Web)] Dolayısıyla güven sadece “iyi hissettiren” bir konu değildir.
+P031 [Normal (Web)] Güven, ekibin ne kadar açık konuşabildiğini, ne kadar erken bilgi paylaşabildiğini ve sorunlarla ne kadar erken ilgilenebildiğini doğrudan etkiler.
+P032 [Normal (Web)] Peki bir çalışan liderine neden güvenir?
+P033 [Normal (Web)] Bence burada birkaç temel davranışa bakmak gerekiyor.
+P034 [Normal (Web)] Tutarlılık — Davranışlarım öngörülebilir mi? (bu ekranda yazabilir.)
+P035 [Normal (Web)] Bunlardan ilki tutarlılık.
+P036 [Normal (Web)] Tutarlılık, her zaman aynı şeyi yapmak anlamına gelmez. Bir liderin her durumda aynı tepkiyi vermesi de mümkün değildir.
+P037 [Normal (Web)] Asıl konu şu ki: İnsanlar bizim davranışlarımızı ve kararlarımızı belli bir ölçüde öngörebiliyor mu?
+P038 [Normal (Web)] İnsanlar bizim her kararımızı beğenmek zorunda değil. Ama neyle karşılaşacaklarını az çok bilmek isterler.
+P039 [Normal (Web)] Bugün hata yapan bir çalışana sakin yaklaşırken, yarın benzer bir hata yapan başka bir çalışana çok sert tepki veriyorsam...
+P040 [Normal (Web)] Bir gün söylediğim şeyi ertesi gün değiştiriyorsam...
+P041 [Normal (Web)] Bir çalışanla paylaştığım bilgiyi başka bir yerde farklı anlatıyorsam...
+P042 [Normal (Web)] İnsanların kafasında şu soru oluşmaya başlar:
+P043 [Normal (Web)] “Bugün hangi versiyonuyla karşılaşacağım?”
+P044 [Normal (Web)] Bu soru çoğaldıkça güven azalır.
+P045 [Normal (Web)] Çünkü çalışan artık yalnızca yaptığı işe değil, liderinin vereceği tepkiye de enerji harcamaya başlar.
+P046 [Normal (Web)] Tutarlılık demek:
+P047 [Normal (Web)] Her zaman aynı davranmak değil, davranışlarımızın arkasındaki ilke ve yaklaşımın anlaşılabilir olmasıdır.
+P048 [Normal (Web)] Örneğin bir hata karşısında:
+P049 [Normal (Web)] “Ben hataya tolerans göstermiyorum.”
+P050 [Normal (Web)] diyen bir lider, her hataya aynı cezayı vermek zorunda değildir.
+P051 [Normal (Web)] Ama benzer durumlarda neden farklı karar verdiğini açıklayabilmelidir.
+P052 [Normal (Web)] Çünkü güven, yalnızca sonuçtan değil, sonuca nasıl ulaşıldığından da etkilenir.
+P053 [Normal (Web)] Güvenilirlik — Söylediğimi yapıyor muyum? (ekranda yazar)
+P054 [Normal (Web)] Tutarlılığın yanında bir başka önemli unsur güvenilirlik.
+P055 [Normal (Web)] Burada küçük ama önemli bir ayrım var.
+P056 [Normal (Web)] Tutarlılık: “Bu liderin nasıl davranacağını büyük ölçüde öngörebiliyorum.” diyebilmekken.
+P057 [Normal (Web)] Güvenilirlik: “Bu lider söylediği şeyi yapar.” diyebilmektir.
+P058 [Normal (Web)] Verdiğim sözü tutuyor muyum?
+P059 [Normal (Web)] “Bununla ilgileneceğim.” dediysem gerçekten ilgileniyor muyum?
+P060 [Normal (Web)] “Cuma günü sana döneceğim.” dediysem dönüyor muyum?
+P061 [Normal (Web)] Dönemeyeceksem bunu söylüyor muyum?
+P062 [Normal (Web)] Çünkü güvenilirlik yalnızca verdiğimiz sözü tutmakla ilgili değildir.
+P063 [Normal (Web)] Tutamayacağımız bir sözü vermemek de güvenilirliktir.
+P064 [Normal (Web)] Örneğin cuma günü dönemeyeceğimizi fark ettiysek, sessizce ortadan kaybolmak yerine:
+P065 [Normal (Web)] “Cuma günü dönemeyeceğim. Pazartesi sana bilgi vereceğim.”
+P066 [Normal (Web)] demek bile güveni koruyan bir davranıştır.
+P067 [Normal (Web)] Bazen güven çok büyük liderlik hamleleriyle değil, böyle küçük görünen davranışların tekrar tekrar yaşanmasıyla oluşuyor.
+P068 [Normal (Web)] AI: Şimdi anlattıklarımızı kendi liderlik deneyimin üzerinden düşünelim. Bir çalışanının sana güvenmesini sağlayan davranışlarından hangisinin güçlü olduğunu düşünüyorsun?
+P069 [Normal (Web)] KATILIMCI: YANIT VERİR
+P070 [Normal (Web)] AI: Peki, güven açısından geliştirmek istediğin bir davranışın varsa, bu hangisi?
+P071 [Normal (Web)] KATILIMCI: YANIT VERİR
+P072 [Normal (Web)] AI: Bu davranışı değiştirdiğinde, çalışanlarının seninle iletişiminde neyin farklılaşmasını bekliyorsun?
+P073 [Normal (Web)] KATILIMCI: YANIT VERİR
+P074 [Normal (Web)] Modül 2 video 4
+P075 [Normal (Web)] Adalet — Kararlarımın mantığı anlaşılabilir mi?(ekranda yazabilir)
+P076 [Normal (Web)] Bir diğer konu adalet.
+P077 [Normal (Web)] Ve burada adalet ile herkese aynı davranmayı birbirinden ayırmak önemli.
+P078 [Normal (Web)] Adalet her zaman eşitlik demek değildir. Eşitlik, herkese aynı şeyi vermek olabilir.
+P079 [Normal (Web)] Adalet ise insanların koşullarını ve ihtiyaçlarını dikkate alarak hakkaniyetli davranmakla ilgilidir.
+P080 [Normal (Web)] Örneğin Ekibimde yeni başlayan bir çalışanla on yıldır aynı işi yapan bir çalışana aynı düzeyde destek vermem gerekmeyebilir.
+P081 [Normal (Web)] Yeni başlayan çalışana daha fazla rehberlik vermem adaletsizlik değildir.
+P082 [Normal (Web)] Ama verdiğim kararların arkasındaki mantığın anlaşılabilir olması gerekir.
+P083 [Normal (Web)] Çalışan bir kararın sonucunu kendisi için olumsuz bulabilir.
+P084 [Normal (Web)] Ama kararın neden alındığını anlayabiliyorsa, kararı kabul etmesi daha mümkün hale gelir.
+P085 [Normal (Web)] Buna karşılık kararın keyfî olduğunu düşünürse güven çok daha kolay zedelenir.
+P086 [Normal (Web)] Örneğin:
+P087 [Normal (Web)] “Bu görevi neden ona verdiniz?” sorusuna yalnızca:
+P088 [Normal (Web)] “Ben böyle uygun gördüm.” cevabını vermek, kararın arkasındaki mantığı görünmez bırakır.
+P089 [Normal (Web)] Oysa: “Bu görevi onun son dönemdeki deneyimi ve bu alandaki performansı nedeniyle ona verdim. Senin de bu konuda gelişmeni istiyorum; önümüzdeki projede seni de bu sorumluluğa hazırlayacağım.” dediğimizde, sonuç değişmese bile kararın mantığı görünür hale gelir.
+P090 [Normal (Web)] Adaletin önemli parçalarından biri de kararların arkasındaki mantığın anlaşılabilir olmasıdır.
+P091 [Normal (Web)] AI: Bir kararın sonucunu adil bulmasan bile, o karara güvenmeni sağlayabilecek ne olabilir?
+P092 [Normal (Web)] KATILIMCI: YANIT VERİR
+P093 [Normal (Web)] AI: Peki bunun tersini düşünelim. Bir kararın kendisinden çok, nasıl alındığı hangi durumda güvenini zedeleyebilir?
+P094 [Normal (Web)] KATILIMCI: YANIT VERİR
+P095 [Normal (Web)] Modül 2 video 5
+P096 [Normal (Web)] Şeffaflık — Bildiğimi, bilmediğimi ve paylaşamayacağımı açıkça söyleyebiliyor muyum?(ekranda yazabilir)
+P097 [Normal (Web)] Burada şeffaflık devreye giriyor.
+P098 [Normal (Web)] Şeffaflık denildiğinde bazen şu, yanlış anlaşılabiliyor:
+P099 [Normal (Web)] “Lider bildiği her şeyi herkesle paylaşmalıdır.”
+P100 [Normal (Web)] Hayır.
+P101 [Normal (Web)] Lider olarak paylaşamayacağımız bilgiler olabilir.
+P102 [Normal (Web)] Henüz kesinleşmemiş kararlar olabilir.
+P103 [Normal (Web)] Gizli kalması gereken konular olabilir.
+P104 [Normal (Web)] Bir çalışanla ilgili özel bilgiler olabilir.
+P105 [Normal (Web)] Dolayısıyla şeffaflık, her şeyi paylaşmak değildir.
+P106 [Normal (Web)] Peki nedir?
+P107 [Normal (Web)] Şeffaflık, elimizdeki bilginin sınırlarını dürüstçe ifade edebilmektir.
+P108 [Normal (Web)] Bunu üç basit soruyla düşünebiliriz:
+P109 [Normal (Web)] Ne biliyorum?
+P110 [Normal (Web)] Ne bilmiyorum?
+P111 [Normal (Web)] Neyi neden şu anda paylaşamıyorum?
+P112 [Normal (Web)] Bazen güven oluşturmak için yalnızca bildiğimizi söylemek değil, bilmediğimizi de söylemek gerekir.
+P113 [Normal (Web)] Şeffaflık bazen sadece şunu söyleyebilmektir:
+P114 [Normal (Web)] “Şu anda bununla ilgili paylaşabileceğim bilgi bu kadar.”
+P115 [Normal (Web)] Ya da:
+P116 [Normal (Web)] “Bu kararın nedenini şu aşamada paylaşamıyorum.”
+P117 [Normal (Web)] Bazen belirsizliği dürüstçe ifade etmek, olmayan bir kesinlik yaratmaya çalışmaktan daha fazla güven oluşturur.
+P118 [Normal (Web)] Çünkü çalışan şunu bilir:
+P119 [Normal (Web)] “Liderim her şeyi benimle paylaşamayabilir; ancak paylaşabileceği bilgiyi ve paylaşamayacağı sınırları dürüstçe ifade ediyor.”
+P120 [Normal (Web)] İşte şeffaflık tam olarak burada güven yaratır.
+P121 [Normal (Web)] Ve bütün bunların bizi götürdüğü çok önemli bir kavram var:
+P122 [Normal (Web)] Psikolojik güven.
+P123 [Normal (Web)] Psikolojik güven — İnsanlar bana gerçeği söyleyebiliyor mu?(ekranda yazabilir)
+P124 [Normal (Web)] Peki güven ile psikolojik güven aynı şey mi?
+P125 [Normal (Web)] Burada önemli bir ayrım yapalım.
+P126 [Normal (Web)] Liderine güvenmek ile ekip içinde psikolojik güven hissetmek aynı şey değildir.
+P127 [Normal (Web)] Liderine güvenmek;
+P128 [Normal (Web)] onun sözünün arkasında duracağına, adil davranacağına, verdiği sözü tutacağına ve seni zor durumda bıraktığında sorumluluk alacağına inanmakla ilgilidir.
+P129 [Normal (Web)] Psikolojik güven ise ekip içinde:
+P130 [Normal (Web)] “Fikrimi söylediğimde...”
+P131 [Normal (Web)] “Soru sorduğumda...”
+P132 [Normal (Web)] “Hata yaptığımı kabul ettiğimde...”
+P133 [Normal (Web)] “Farklı düşündüğümü söylediğimde...”
+P134 [Normal (Web)] bunun benim için kişilerarası bir tehdide dönüşmeyeceğine inanmakla ilgilidir.
+P135 [Normal (Web)] Yani psikolojik güvenin merkezinde şu soru vardır:
+P136 [Normal (Web)] “Burada kendim olarak konuşabilir miyim?”
+P137 [Normal (Web)] Bu, herkesin istediği her şeyi söylemesi demek değil.
+P138 [Normal (Web)] Hataların görmezden gelinmesi de değil.
+P139 [Normal (Web)] Performans beklentilerinin düşürülmesi hiç değil.
+P140 [Normal (Web)] Tam tersine.
+P141 [Normal (Web)] Psikolojik güvenin olduğu bir ekipte standartlar yine yüksektir.
+P142 [Normal (Web)] Ama insanlar sorunları saklamak yerine daha erken konuşabilir.
+P143 [Normal (Web)] Psikolojik güveni davranış üzerinden düşünelim
+P144 [Normal (Web)] Bir çalışan: “Burada hata yaptım.” diyebiliyorsa, hatayı daha erken ele alabiliriz.
+P145 [Normal (Web)] “Bu karara katılmıyorum.” diyebiliyorsa, görmediğimiz bir riski fark edebiliriz.
+P146 [Normal (Web)] “Bunu bilmiyorum.” diyebiliyorsa, öğrenmesini sağlayabiliriz.
+P147 [Normal (Web)] Dolayısıyla psikolojik güven, liderin çalışanına sürekli “iyi hissettirmesi” değildir.
+P148 [Normal (Web)] Çalışanın gerçeği söyleyebilmesini mümkün kılmaktır.
+P149 [Normal (Web)] AI: Şimdi kendini bir toplantıda düşün. Bir çalışan, üzerinde çalıştığın bir karara açıkça katılmadığını söylüyor.Ne yaparsın?
+P150 [Normal (Web)] Katılımcı: Kendi yanıtını verir.
+P151 [Normal (Web)] AI: Peki, verdiğin bu tepkinin çalışan tarafından nasıl yorumlanabileceğini düşünüyorsun?
+P152 [Normal (Web)] Katılımcı: Kendi yanıtını verir.
+P153 [Normal (Web)] AI: Sence bu tepki, çalışanın bir sonraki toplantıda fikrini daha rahat söylemesine mi, yoksa daha temkinli davranmasına mı yol açar? Neden?
+P154 [Normal (Web)] Katılımcı: Kendi yanıtını verir.
+P155 [Normal (Web)] Modül 2 video 6
+P156 [Normal (Web)] Ama burada lider olarak özellikle dikkat etmemiz gereken bir an var:İlk tepki.
+P157 [Normal (Web)] Bir çalışan sana kötü bir haber getirdiğinde yüzün ne söylüyor?
+P158 [Normal (Web)] Bir hata söylediğinde ilk cümlen ne oluyor?
+P159 [Normal (Web)] Toplantıda sana itiraz edildiğinde ne yapıyorsun?
+P160 [Normal (Web)] Bir çalışan alışılmadık bir fikir söylediğinde küçümsüyor musun, merak mı ediyorsun?
+P161 [Normal (Web)] Çünkü insanlar bizim söylediklerimizden olduğu kadar, bu küçük anlarda verdiğimiz tepkilerden de öğreniyor.
+P162 [Normal (Web)] Bir çalışan hata yaptığını söylediğinde onu herkesin içinde küçük düşürürsem...
+P163 [Normal (Web)] Bir sonraki hatayı daha erken öğrenmeyi bekleyemem.
+P164 [Normal (Web)] Ama:Tamam, önce ne olduğunu birlikte anlayalım. dersem, aynı hata yine yaşanabilir ama onu daha erken öğrenme ihtimalim artar.
+P165 [Normal (Web)] Benzer şekilde, bir toplantıda fikrime itiraz eden kişiyi sürekli susturursam...
+P166 [Normal (Web)] Bir süre sonra:
+P167 [Normal (Web)] “Arkadaşlar, neden kimse fikir söylemiyor?” diye sormam çok anlamlı olmaz.
+P168 [Normal (Web)] Ama: İtiraz ettiğin noktayı biraz daha açar mısın? Dersem bu fikrin doğru olduğu anlamına gelmez. Ama fikrin söylenmesine alan açar.
+P169 [Normal (Web)] Bu çok önemli. Çünkü psikolojik güven:
+P170 [Normal (Web)] “Herkes haklıdır.”
+P171 [Normal (Web)] demek değildir.
+P172 [Normal (Web)] “Herkes konuşabilir ve konuştuğu için cezalandırılmayacağını bilir.”
+P173 [Normal (Web)] demektir.
+P174 [Normal (Web)] Güven böyle oluşuyor. Ve maalesef yine böyle zedeleniyor.
+P175 [Normal (Web)] Tutmadığımız sözlerle...
+P176 [Normal (Web)] İnsanlar arasında fark gözeten uygulamalarla...
+P177 [Normal (Web)] Söylediğimizle yaptığımızın birbirini tutmamasıyla...
+P178 [Normal (Web)] İnsanların hatalarını onlara karşı kullanmakla...
+P179 [Normal (Web)] Özel bir konuşmayı başkalarıyla paylaşmakla...
+P180 [Normal (Web)] Ya da çalışanların sesini sürekli duymazdan gelmekle.
+P181 [Normal (Web)] Peki ya güven zedelenirse?
+P182 [Normal (Web)] Her şey bitti mi?
+P183 [Normal (Web)] Hayır.
+P184 [Normal (Web)] Ama güveni yeniden kurmanın yolu, hiç olmamış gibi davranmak da değil.
+P185 [Normal (Web)] Önce ne olduğunu kabul etmek gerekiyor.
+P186 [Normal (Web)] Gerekliyse sorumluluk almak.
+P187 [Normal (Web)] Bazen çok basit ama liderler için söylemesi zor bir cümleyle:
+P188 [Normal (Web)] “Burada doğru davranmadım.” diyebilmek.
+P189 [Normal (Web)] Ardından açıklamak...
+P190 [Normal (Web)] Gerekliyse özür dilemek...
+P191 [Normal (Web)] Neyi farklı yapacağımızı söylemek...
+P192 [Normal (Web)] Ve en önemlisi, bunu davranışlarımızla göstermek.
+P193 [Normal (Web)] Çünkü güveni zedeleyen şey bir davranış olabilir.
+P194 [Normal (Web)] Ama güveni yeniden oluşturan şey çoğunlukla zaman içinde tekrar eden tutarlı davranışlardır.
+P195 [Normal (Web)] Bir kez:
+P196 [Normal (Web)] “Bundan sonra daha açık iletişim kuracağım.”
+P197 [Normal (Web)] demek yeterli olmayabilir.
+P198 [Normal (Web)] Ama bunu haftalar ve aylar boyunca davranışlarımızla göstermek, çalışanların yeniden güven oluşturmasını mümkün kılabilir.
+P199 [Normal (Web)] Buraya kadar konuştuğumuz güven oluşturan davranışları kısaca hatırlayalım:
+P200 [Normal (Web)] Tutarlılık:
+P201 [Normal (Web)] Davranışlarımın arkasındaki yaklaşım öngörülebilir mi?
+P202 [Normal (Web)] Güvenilirlik:
+P203 [Normal (Web)] Söylediğimi yapıyor muyum? Yapamayacaksam bunu zamanında söylüyor muyum?
+P204 [Normal (Web)] Adalet:
+P205 [Normal (Web)] Kararlarım hakkaniyetli mi ve arkasındaki mantık anlaşılabilir mi?
+P206 [Normal (Web)] Şeffaflık:
+P207 [Normal (Web)] Bildiklerimi, bilmediklerimi ve paylaşamayacağım şeyleri dürüstçe ifade ediyor muyum?
+P208 [Normal (Web)] Psikolojik güven:
+P209 [Normal (Web)] Çalışanlarım hata yaptıklarında, soru sorduklarında veya bana katılmadıklarında bunu söyleyebileceklerini hissediyor mu?
+P210 [Normal (Web)] Bunların hepsi aslında aynı yere çıkıyor:
+P211 [Normal (Web)] Çalışanın benimle yaşadığı deneyime.
+P212 [Normal (Web)] O yüzden bu bölümden yanında götürmeni istediğim düşünce şu:
+P213 [Normal (Web)] Güven, liderin sahip olduğu bir özellik değil; ekibin liderle yaşadığı deneyimlerin sonucudur.
+P214 [Normal (Web)] “Ben güvenilir biriyim.” dememiz yetmez.
+P215 [Normal (Web)] Asıl soru:
+P216 [Normal (Web)] İnsanlar bizimle çalışırken bunu deneyimliyor mu?
+P217 [Normal (Web)] AI: Buraya kadar konuştuklarımızı düşündüğünde, senin için en önemli üç noktayı benimle paylaşır mısın?
+P218 [Normal (Web)] KATILIMCI: YANIT VERİR
+P219 [Normal (Web)] AI: Peki, kendi liderliğini düşündüğünde, bu davranışlardan hangilerinin sende güçlü olduğunu düşünüyorsun?
+P220 [Normal (Web)] KATILIMCI: Yanıt verir.
+P221 [Normal (Web)] AI: Peki, güven oluşturmak açısından değiştirmek veya güçlendirmek istediğin tek bir davranış seçsen, bu ne olurdu?
+P222 [Normal (Web)] KATILIMCI: YANIT VERİR
+P223 [Normal (Web)] AI: Bunu değiştirdiğini nereden anlayacaksın? Çalışanlarının davranışında ya da seninle iletişiminde neyin farklılaştığını görmeyi beklersin?
+P224 [Normal (Web)] KATILIMCI: YANIT VERİR
+P225 [Normal (Web)] İnsanlar bizimle çalışırken bunu deneyimliyor mu? Bizim asıl sorumuz demiştik.
+P226 [Normal (Web)] Modül 2 video 7
+P227 [Normal (Web)] Şimdi bu soruyu gerçek bir liderlik durumunda birlikte test edelim.
+P229 [Heading 1] AI — İNTERAKTİF VAKA
+P230 [Heading 2] Güven Testi: “Sana Bir Şey Söylemem Gerekiyor”
+P231 [Normal (Web)] Şimdi seni gerçek hayatta bir liderin karşılaşabileceği bir durumun içine alacağım.
+P232 [Normal (Web)] Bu kez yalnızca hangi seçeneği seçtiğinle değil, seçiminin ekipte yaratabileceği etkiyle ilgileneceğiz.
+P233 [Normal (Web)] Hazırsan başlayalım.
+P234 [Normal (Web)] Ekibindeki çalışanlardan Ece, yaklaşık bir yıldır seninle çalışıyor.
+P235 [Normal (Web)] Öğleden sonra yanına geliyor.
+P236 [Normal (Web)] Biraz gergin görünüyor.
+P237 [Normal (Web)] Ve şöyle diyor:
+P238 [Normal (Web)] “Sana bir şey söylemem gerekiyor. Sabah müşteriye gönderdiğimiz rapordaki rakamlardan birini yanlış girdiğimi fark ettim. Müşteri henüz bir şey söylemedi ama fark ederse problem olabilir.”
+P239 [Normal (Web)] Ne yaparsın?
+P240 [Normal (Web)] A) “Nasıl böyle bir hata yaptın? Göndermeden önce kontrol etmen gerekmiyor muydu?” derim.
+P241 [Normal (Web)] B) Önce hatanın etkisini anlamaya çalışır, ardından nasıl düzeltebileceğimizi değerlendiririm.
+P242 [Normal (Web)] C) “Tamam, ben hallederim. Sen bundan sonra daha dikkatli ol.” derim.
+P243 [Normal (Web)] D) Önce neden hata yaptığını sorar, kimin sorumlu olduğunu netleştiririm.
+P244 [Normal (Web)] [Katılımcı ekran üzerinde çıkan şıklı seçeneklerden yapar.]
+P245 [Normal (Web)] Şimdi cevabına birlikte bakalım.
+P246 [Normal (Web)] BURADA SEÇİLENE GÖRE HAZIRLAYACAĞIMIZ VİDEOLAR GÖSTERİLECEK. YANITLAR İÇİN AYRI AYRI Modül 2 Video 6 olarak başlayan tüm şıklara ait video hazırlanacak.
+P247 [Normal (Web)] Modül 2 video 7/ A SEÇİLDİĞİNDE AÇILACAK VİDEO
+P248 [Normal (Web)] Burada ilk refleksin hatanın sorumluluğunu görünür hale getirmek oldu.
+P249 [Normal (Web)] Çalışanın hatasının sorumluluğunu alması elbette önemli.
+P250 [Normal (Web)] Ama bir başka açıdan bakalım.
+P251 [Normal (Web)] Ece sana hatayı kendisi söyledi.
+P252 [Normal (Web)] Sence bu ilk tepkiyi aldıktan sonra bir sonraki hatasını da aynı hızla sana getirir mi?
+P253 [Normal (Web)] Burada liderlik açısından değerlendirdiğimiz şey hatayı görmezden gelmek değil.
+P254 [Normal (Web)] Hatanın konuşulabileceği ortamı korurken sorumluluğu yönetebilmek.
+P255 [Normal (Web)] Modül 2 video 7/ B SEÇİLDİĞİNDE AÇILACAK VİDEO
+P256 [Normal (Web)] Önce problemin etkisini anlamayı tercih ettin.
+P257 [Normal (Web)] Bu yaklaşım, kötü haber getiren kişiyi cezalandırmadan önce problemi ele almaya alan açabilir.
+P258 [Normal (Web)] Ancak burada durmuyoruz.
+P259 [Normal (Web)] Problem çözüldükten sonra hatanın nasıl oluştuğunu ve tekrarını nasıl önleyeceğimizi de ele almamız gerekir.
+P260 [Normal (Web)] Psikolojik güven, hesap verebilirliğin olmadığı bir ortam anlamına gelmez.
+P261 [Normal (Web)] Modül 2 video 7/ C SEÇİLDİĞİNDE AÇILACAK VİDEO
+P262 [Normal (Web)] Problemi hızla sahiplenerek Ece üzerindeki baskıyı azaltıyorsun.
+P263 [Normal (Web)] Ancak burada başka bir risk oluşabilir.
+P264 [Normal (Web)] Eğer hatanın çözümünü tamamen sen üstlenirsen, Ece'nin sorumluluk alma ve hatasından öğrenme fırsatını azaltabilirsin.
+P265 [Normal (Web)] Güven oluşturmak, çalışanı bütün sonuçlardan korumak değildir.
+P266 [Normal (Web)] Modül 2 video 7/ D SEÇİLDİĞİNDE AÇILACAK VİDEO
+P267 [Normal (Web)] Hatanın nedenini anlamaya çalışman önemli.
+P268 [Normal (Web)] Ancak ilk anda “Kimin sorumluluğunda?” sorusuna ağırlık vermek, çalışan tarafından suçlu arandığı şeklinde algılanabilir.
+P269 [Normal (Web)] Bazen önce “Ne oldu ve etkisi ne?”, ardından “Neden oldu ve tekrarını nasıl önleriz?” sırası daha işlevsel olabilir.
+P271 [Normal (Web)] Modül 2 video 8
+P272 [Normal (Web)] Şimdi vaka devam ediyor.
+P273 [Normal (Web)] Ece sana şöyle diyor:
+P274 [Normal (Web)] “Aslında bunu yaklaşık iki saat önce fark ettim. Ama sana söylemeye çekindim.”
+P275 [Normal (Web)] Şimdi elimizde yeni ve çok önemli bir bilgi var.
+P276 [Normal (Web)] Sana soruyorum:
+P277 [Heading 3] Bir lider olarak ilk merak etmen gereken şey hangisi?
+P278 [Normal (Web)] A) İki saat boyunca neden beklediği.
+P279 [Normal (Web)] B) Hatanın müşteriye maliyetinin ne olacağı.
+P280 [Normal (Web)] C) Bana söylemeye neden çekindiği.
+P281 [Normal (Web)] D) Raporun kim tarafından kontrol edilmesi gerektiği.
+P282 [Normal (Web)] [Katılımcı ekran üzerinde çıkan şıklı seçeneklerden yapar. Seçim sadece geri bildirim aşamasında kullanılacak bir veri olacak.]
+P283 [Normal (Web)] Burada elbette bunların hepsini bir noktada konuşmamız gerekebilir.
+P284 [Normal (Web)] Güven açısından senin seçimin olabilir ya da olmayabilir, ama özellikle C seçeneği bize önemli bir sinyal veriyor:
+P285 [Normal (Web)] Ece neden liderine kötü haberi getirmeye çekindi?
+P286 [Normal (Web)] Belki geçmişte aldığı bir tepki yüzünden.
+P287 [Normal (Web)] Belki ekipte hata yapmanın nasıl karşılandığı yüzünden.
+P288 [Normal (Web)] Belki seninle hiç ilgisi olmayan bir deneyim yüzünden.
+P289 [Normal (Web)] Henüz bilmiyoruz.
+P290 [Normal (Web)] Ve bilmediğimiz şeyi varsaymamak önemli.
+P291 [Normal (Web)] Ama bir lider olarak bu cümleyi duyduğunda sadece hatayı değil, ekibindeki güven ortamını da araştırman gereken bir sinyal almış olursun.
+P292 [Normal (Web)] Şimdi senden Ece'ye vereceğin ilk cevabı kendi cümlelerinle yazmanı istiyorum.
+P293 [Normal (Web)] Ece karşında ve sana:
+P294 [Normal (Web)] “Sana söylemeye çekindim.”
+P295 [Normal (Web)] dedi.
+P296 [Heading 3] Ne söylersin?
+P297 [Normal (Web)] [Serbest yanıt]
+P298 [Normal (Web)] [AI yanıtı şu boyutlarda değerlendirir: yargılama/suçlama, güven alanı oluşturma, sorumluluğu yok sayma, merak/anlama, çözüm odağı.Aşağıdaki çerçevede yanıtları verir.]
+P299 [Normal (Web)] Örneğin katılımcı:
+P300 [Normal (Web)] “Benden çekinmene gerek yok, neden böyle hissettin?”
+P301 [Normal (Web)] gibi bir yanıt verirse:
+P302 [Normal (Web)] “Önce güven ilişkisini anlamaya yöneldin. Bu güçlü bir başlangıç. Burada dikkat edeceğimiz nokta, Ece'nin cevabını savunmaya geçmeden gerçekten duyabilmek. Dinleme konusunu ilerleyen bölümde ayrıca çalışacağız.”
+P303 [Normal (Web)] Katılımcı:
+P304 [Normal (Web)] “Önce şu problemi çözelim, sonra bunun hesabını konuşuruz.”
+P305 [Normal (Web)] derse:
+P306 [Normal (Web)] “Sonucu hızla güvence altına almaya çalışıyorsun. Ancak ‘hesabını konuşuruz’ ifadesinin Ece üzerinde yaratabileceği etkiyi de düşünmeni isterim. Hata elbette ele alınmalı; fakat kullandığımız dil, bir sonraki hatanın bize ne kadar erken ulaşacağını etkileyebilir.”
+P307 [Normal (Web)] Katılımcı:
+P308 [Normal (Web)] “Sorun değil, herkes hata yapar.”
+P309 [Normal (Web)] derse:
+P310 [Normal (Web)] “Ece'nin kendisini güvende hissetmesini sağlamaya çalışıyorsun. Ancak hatanın etkisini tamamen küçültmemeye dikkat etmek gerekiyor. Psikolojik güven, hataları önemsizleştirmek değil; hataların açıkça konuşulabildiği ve onlardan öğrenilebildiği bir ortam yaratmaktır.”
+P312 [Normal (Web)] Modül 2 video 9
+P313 [Normal (Web)] Şimdi vakadan çıkalım ve kendi ekibine dönelim.
+P314 [Normal (Web)] Sana tek bir soru bırakacağım:
+P315 [Heading 3] Ekibindeki biri kötü bir haber, hata ya da hoşuna gitmeyen bir şeyi sana söyleyecek, bunu söylerken senin ilk tepkinin ne olacağını düşünüyordur?
+P316 [Normal (Web)] [Serbest yanıt / kısa öz değerlendirme] söylediği sadece kaydedilecek. Yani ait bir yanıt vermeyecek şimdilik.
+P317 [Normal (Web)] Modül 2 video 10
+P318 [Normal (Web)] Teşekkür ederim.
+P319 [Normal (Web)] Bu cevabı da liderlik profilin için not ediyoruz.
+P320 [Normal (Web)] Çünkü güveni sadece “Ben ekibime güveniyorum.” diyerek ölçemeyiz.
+P321 [Normal (Web)] Bazen daha güçlü soru şudur:
+P322 [Normal (Web)] “Ekibim bana ne kadar güvenli bir şekilde gerçeği söyleyebiliyor?”
+P323 [Heading 2] Geri Bildirim ve Gelişim Ödevi
+P324 [Normal (Web)] AI: Şimdiye kadar verdiğin yanıtları ve simülasyondaki yaklaşımını birlikte değerlendirdim.
+P325 [Normal (Web)] Güven oluşturan liderlik açısından güçlü olduğun noktalar:
+P326 [Normal (Web)] [AI'nın belirlediği güçlü yön]
+P327 [Normal (Web)] Bunun yanında, özellikle geliştirmeni önerdiğim iki alan var:
+P328 [Normal (Web)] [Gelişim alanı 1] [Gelişim alanı 2]
+P329 [Normal (Web)] Şimdi bunları günlük iş hayatında nasıl geliştirebileceğine bakalım.
+P330 [Normal (Web)] AI: İlk gelişim alanın olan [alan] için yarın itibarıyla hangi davranışını farklı yapacaksın?
+P331 [Normal (Web)] KATILIMCI: Yanıt verir.
+P332 [Normal (Web)] AI: Peki bunu yaptığında geliştiğini nereden anlayacaksın? Kendinde ya da çalışanlarının davranışında neyin değişmesini beklersin?
+P333 [Normal (Web)] KATILIMCI: Yanıt verir.
+P334 [Normal (Web)] AI: İkinci gelişim alanın olan [alan] için de aynı şeyi düşünelim. Yarın hangi davranışı uygulamaya başlayabilirsin?
+P335 [Normal (Web)] KATILIMCI: Yanıt verir.
+P336 [Normal (Web)] AI: Ve bunu uyguladığında, doğru yönde ilerlediğini sana gösterecek işaret ne olur?
+P337 [Normal (Web)] KATILIMCI: Yanıt verir.
+P338 [Normal (Web)] AI: Güzel. O zaman gelişim ödevin net:
+P339 [Normal (Web)] Yarın itibarıyla bu iki davranıştan en az birini gerçek bir iş durumunda bilinçli olarak uygula ve gün sonunda kendine şu iki soruyu sor:
+P340 [Normal (Web)] “Ne yaptım?”
+P341 [Normal (Web)] “Bunun etkisini nerede gördüm?”
+P342 [Normal (Web)] Modül 2 video 11
+P343 [Heading 2] Kapanış
+P344 [Normal (Web)] Bu bölümde güveni bir kişilik özelliği olarak değil, çalışanın lideriyle yaşadığı deneyimlerin sonucu olarak ele aldık.
+P345 [Normal (Web)] Tutarlılık, güvenilirlik, adalet, şeffaflık ve psikolojik güven...
+P346 [Normal (Web)] Bunların her biri güveni farklı bir yerden besliyor.
+P347 [Normal (Web)] Tutarlılık, neyle karşılaşacağını öngörebilmeni sağlar.
+P348 [Normal (Web)] Güvenilirlik, söylediğimin arkasında duracağımı gösterir.
+P349 [Normal (Web)] Adalet, kararlarımın hakkaniyetli ve anlaşılabilir olmasını sağlar.
+P350 [Normal (Web)] Şeffaflık, bildiğim ve bilmediğim şeyleri dürüstçe ifade etmemi sağlar.
+P351 [Normal (Web)] Psikolojik güven ise insanların bunların sonucunda bana gerçeği söyleyebilmesini mümkün kılar.
+P352 [Normal (Web)] Ve sonunda kritik soru şu:
+P353 [Normal (Web)] “Ekibim bana gerçeği söyleyebilecek kadar güvende hissediyor mu?”
+P354 [Normal (Web)] Çünkü bir çalışan sana hatasını söyleyebiliyorsa, sana katılmadığını söyleyebiliyorsa, bir risk gördüğünde seni uyarabiliyorsa...
+P355 [Normal (Web)] Güven artık sadece bir duygu değildir. Ekibin çalışma biçimine dönüşmüştür.
+P356 [Normal (Web)] Ve bunu oluşturmak için her zaman büyük liderlik hamlelerine ihtiyacımız yok.
+P357 [Normal (Web)] Bazen sadece yarın vereceğimiz ilk tepkiyi değiştirmekle başlayabiliriz.
+P358 [Heading 2] Bir sonraki bölümde görüşmek üzere.

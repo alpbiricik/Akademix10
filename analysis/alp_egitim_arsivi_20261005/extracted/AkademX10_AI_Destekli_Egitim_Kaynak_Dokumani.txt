@@ -1,0 +1,103 @@
+# AkademX10_AI_Destekli_Egitim_Kaynak_Dokumani.docx
+
+## PARAGRAPHS
+P001 [Normal] AI Destekli Eğitim Kaynak Dokümanı: Modül 2 — Güven Oluşturan Liderlik
+P002 [Normal] Hazırlayan kurum veya ekip
+P003 [Normal] AkademiX10 Eğitim ve Danışmanlık
+P004 [Normal] Belgeyi hazırlayan kişi
+P005 [Normal] Derya Yılmaz Ökmen
+P006 [Normal] Tarih ve sürüm
+P007 [Normal] 24.09.2026 — Sürüm 2.0
+P008 [Normal] 1. Eğitimin Özeti
+P009 [Normal] Eğitim Adı: Modül 2 — Güven Oluşturan Liderlik
+P010 [Normal] Kısa Açıklama: Liderlikte güven kavramını tutarlılık, güvenilirlik, adalet, şeffaflık ve psikolojik güven ekseninde ele alan, küresel verilerle (Gallup, Edelman, McKinsey, GPTW) desteklenen, gerçek vakalar ve interaktif simülasyonlar üzerinden pratik yaptıran yapay zeka destekli gelişim modülüdür.
+P011 [Normal] Hedef Kitle: Orta ve üst düzey yöneticiler, takım liderleri, yeni yöneticiler ve kurumsal çalışanlar.
+P012 [Normal] Tahmini Toplam Süre: 35 dakika
+P013 [Normal] Ön Koşul: -
+P014 [Normal] Kullanım Bağlamı: Liderlik gelişimi, kurumsal uyum ve yöneticilik yetkinlik programları.
+P015 [Normal] Eğitimin Sonunda Beklenen Değişim: Katılımcının güveni sadece "iyi hissettiren" soyut bir kavram olarak değil; operasyonel verimliliği, bilgi akışını ve risk yönetimini doğrudan belirleyen kritik bir sermaye olarak görmesi; ilk tepkilerini ve kararlarını bu perspektifle yönetmesi beklenir.
+P016 [Normal] Öğrenme Hedefleri
+P017 [Normal] Kapsam Sınırları
+P018 [Normal] Mutlaka ele alınacak konular: Güvenin anatomisi, bilgi akışı ve bilişsel yük azalması, güvenin beş temel sütunu (tutarlılık, güvenilirlik, dağıtımsal/işlemsel adalet, şeffaflık sınırları, psikolojik güven), ilk tepki yönetimi, zedelenen güveni onarım adımları.
+P019 [Normal] Bu eğitimin dışında kalacak konular: Finansal performans yönetimi formalleri, hukuki disiplin süreçleri.
+P020 [Normal] Kaçınılacak yanlış veya riskli mesajlar: "Psikolojik güven her şeyi alttan almak veya kuralları esnetmek demektir" veya "Her şeyi herkesle şeffaf biçimde paylaşmalısınız" algısı.
+P021 [Normal] 2. Ana Eğitim İçeriği
+P022 [Normal] Konu Kartı 1: Güvenin Anatomisi ve Beş Temel Sütunu
+P023 [Normal] Konu Başlığı: Güvenin Stratejik Değeri ve Beş Sütun (Tutarlılık, Güvenilirlik, Adalet, Şeffaflık, Psikolojik Güven)
+P024 [Normal] Ana Mesaj: Güven soyut bir erdem değil; ekiplerin savunma mekanizmalarına enerji harcamasını önleyen, bilişsel yükü azaltan ve operasyonel verimliliği artıran kritik bir sermayedir.
+P025 [Normal] Açıklama: İlkesel tutarlılık, söz ve eylem örtüşmesi (güvenilirlik), işlemsel/dağıtımsal adalet, sınır yönetimiyle şeffaflık ve yüksek standartlı psikolojik güven bir bütündür.
+P026 [Normal] İş Hayatından Örnek: Liderin tepkilerini tahmin etmekle enerji harcamayan çalışanlar, tüm odaklarını yaratıcı problem çözmeye aktarırlar.
+P027 [Normal] Yaygın hata: Tutarlılığı her koşulda fotokopi gibi aynı davranmak sanmak ya da şeffaflığı "her şeyi herkesle paylaşmak" olarak yanlış yorumlamak.
+P028 [Normal] Doğru yaklaşım: Kararların arkasındaki ilkesel mantığı paylaşmak, belirsizliği dürüstçe yönetmek ve hataların konuşulabildiği yüksek performans alanı yaratmak.
+P029 [Normal] Kullanılması gereken terimler: İlkesel tutarlılık, işlemsel adalet, şeffaflık sınırları, psikolojik güven, bilişsel yük.
+P030 [Normal] Konu Kartı 2: Liderlikte İlk Tepki Yönetimi ve Nörolojik Etki
+P031 [Normal] Konu Başlığı: İlk 3 Saniyelik Tepki ve Davranış Kodları
+P032 [Normal] Ana Mesaj: Kötü bir haber veya hata karşısında liderin verdiği ilk 3 saniyelik tepki (mimik, ses tonu, ilk cümle), ekibin o konudaki gelecekteki davranış kodlarını belirler.
+P033 [Normal] Açıklama: Suçlayıcı/reaktif tepkiler hataların gizlenmesine yol açarken; merak odaklı/geliştirici tepkiler problemlerin erken tespiti ve hızlı öğrenme kültürü yaratır.
+P034 [Normal] İş Hayatından Örnek: Rapor hatasını bildiren çalışanı azarlamak yerine "Önce ne olduğunu birlikte anlayalım" demek.
+P035 [Normal] Yaygın hata: Hatayı cezalandırmak ya da hatayı tamamen küçültüp sorumluluğu ortadan kaldırmak.
+P036 [Normal] Doğru yaklaşım: Merak odaklı yaklaşımla hem güvenli alan açmak hem de hesap verebilirliği korumak.
+P037 [Normal] Kullanılması gereken terimler: İlk tepki refleksi, merak odaklı yaklaşım, hesap verebilirlik.
+P038 [Normal] Konu Kartı 3: Zedelenen Güveni Yeniden İnşa Etme ve Liderlik İkilemleri
+P039 [Normal] Konu Başlığı: Güven Onarımı ve Sık Karşılaşılan İkilemler
+P040 [Normal] Ana Mesaj: Güven kırıldığında "hiç olmamış gibi" davranılamaz; gerçeği kabul etmek, şeffaf açıklama, sistemik değişiklik taahhüdü ve zaman içindeki istikrarlı küçük davranışlar gereklidir.
+P041 [Normal] Açıklama: Yumuşak davranmanın performans düşüreceği korkusu veya her kararı açıklama zorunluluğu gibi ikilemler, ilkelere dayalı şeffaf yönetimle çözülür.
+P042 [Normal] İş Hayatından Örnek: Hatalı bir karardan sonra savunmaya geçmeden "Burada doğru davranmadım" diyebilmek.
+P043 [Normal] Yaygın hata: Tek seferlik büyük sözler verip davranışta istikrar sağlamamak.
+P044 [Normal] Doğru yaklaşım: Zaman içinde tekrarlanan tutarlı küçük davranışlarla güven havuzunu yeniden doldurmak.
+P045 [Normal] Kullanılması gereken terimler: Güven onarımı, sistemik değişiklik, ilkesel şeffaflık, istikrar.
+P060 [Normal] 3. Video Envanteri
+P066 [Normal] 4. AI Etkileşim Senaryoları
+P067 [Normal] Etkileşim Briefi 1 (Tanışma AI): Katılımcının ismini ve beklentilerini almak.
+P068 [Normal] Etkileşim Briefi 2 (Güven & Liderlik Soru-Cevapları): Katılımcıyı kendi liderlik deneyimi, tutarlılık ve adalet pratikleriyle yüzleştirmek.
+P069 [Normal] Etkileşim Briefi 3 (Ece Vaka Serbest Yanıt Analizi): Çalışanın rapor hatasını gecikmeli söyleyip "çekindim" dediği anda liderin ilk tepki refleksini (suçlayıcı vs. merak odaklı) Sokratik yöntemle değerlendirmek.
+P070 [Normal] 5. AI Eğitmenin Genel Davranışı
+P071 [Normal] Hitap Biçimi: Sen.
+P072 [Normal] Ton: Destekleyici, doğrudan, merak odaklı, yargılamayan.
+P073 [Normal] Dil Düzeyi: Kurumsal profesyonel Türkçe.
+P074 [Normal] Geri Bildirim Yaklaşımı: Önce güçlü yönü takdir etme, ardından gelişim alanını Sokratik sorularla düşündürme.
+P075 [Normal] Konuşma Sınırları: En fazla 2-3 cümlelik kısa, öz yanıtlar.
+P076 [Normal] 6. Başarı ve Değerlendirme Niyeti (Rubric Taslağı)
+P081 [Normal] 7. Kaynaklar ve Son Kontrol
+P082 [Normal] Teslim Öncesi Kontrol Listesi
+P083 [Normal] [x] Eğitim adı, hedef kitle ve öğrenme hedefleri açık.
+P084 [Normal] [x] Ana içerik, örnekler ve yaygın hatalar yeterli ayrıntıda.
+P085 [Normal] [x] Yüklenecek tüm videolar dosya adlarıyla listelendi.
+P086 [Normal] [x] AI etkileşimleri tam diyalog yerine kısa ve açık brieflerle tarif edildi.
+P087 [Normal] [x] Başarılı ve riskli davranışlar gözlenebilir biçimde yazıldı.
+P088 [Normal] [x] Küresel ve kurum içi kaynaklar doğrulandı.
+P089 [Normal] [x] Belgede gerçek katılımcı bilgisi veya gizli veri yok.
+
+## TABLE 1
+No | Katılımcı eğitim sonunda ne yapabilmeli | Önemi
+1 | Liderlikte ilkesel tutarlılık, güvenilirlik, adalet ve şeffaflık ilkelerini kendi yönetim tarzına uyarlayabilmeli | Yüksek
+2 | Psikolojik güven ile bireysel güven arasındaki farkı ayırt ederek ekip içinde hata ve itirazların konuşulabileceği alan açabilmeli | Yüksek
+3 | Çalışanlardan gelen kötü haberler veya hatalar karşısında ilk 3 saniyelik ilk tepki refleksini bilinçli olarak yönetebilmeli | Yüksek
+
+## TABLE 2
+Video | Yüklenecek dosya adı | Kısa içerik ve amacı | Yaklaşık yer
+V01 | Modul_2_Video_1.mp4 | Açılış, karşılama ve modülün genel çerçevesi | Başlangıç
+V02 | Modul_2_Video_2.mp4 | Güvenin stratejik değeri ve güven algısı | Başlangıç
+V03 | Modul_2_Video_3.mp4 | Tutarlılık ve güvenilirlik sütunları | Orta
+V04 | Modul_2_Video_4.mp4 | Adalet (dağıtımsal ve işlemsel adalet) | Orta
+V05 | Modul_2_Video_5.mp4 | Şeffaflık sınırları ve psikolojik güven | Orta
+V06 | Modul_2_Video_6.mp4 | İlk tepki yönetimi ve güven onarımı | Son
+V07 | Modul_2_Video_7.mp4 | Ece vaka senaryosu ve 4 farklı şıkkın sunumu | Son
+V08 | Modul_2_Video_8.mp4 | Ece vaka devamı (gecikme sebebi ve çekinme sinyali) | Son
+V09 | Modul_2_Video_9.mp4 | Kendi ekibine dönük öz değerlendirme yönlendirmesi | Son
+V10 | Modul_2_Video_10.mp4 | Geri bildirim ve gelişim ödevi yönlendirmesi | Son
+V11 | Modul_2_Video_11.mp4 | Modül kapanışı ve ana özet | Son
+
+## TABLE 3
+Beceri | Başarılı Davranış | Riskli veya yetersiz davranış | Önemi
+İlk Tepki ve Ton | Suçlamak yerine hatanın etkisine ve meraka odaklanır, sakin ton korur. | Suçlayıcı, azarlayıcı veya göz dağı veren dil kullanır. | Yüksek
+Hesap Verebilirlik Dengesi | Hatanın etkisini ve sorumluluğu konuşurken çalışanın gerçeği söyleme alanını korur. | Ya hatayı tamamen çalışana yıkıp cezalandırır ya da hatayı tamamen önemsizleştirir. | Yüksek
+Şeffaflık ve Sınır Yönetimi | Bildiklerini ve sınırları dürüstçe ifade eder, keyfilikten kaçınır. | Bilgiyi saklar veya keyfi kararlar alır. | Yüksek
+
+## TABLE 4
+No | Kaynak türü | Kaynak bilgisi veya bağlantı | Desteklediği konu
+1 | Küresel Veri Raporu | Gallup State of the Global Workplace (2026 Raporu) | Çalışan bağlılığı, düşük güvenin maliyeti ve liderlik stresi
+2 | Küresel Araştırma | Edelman Trust Barometer / Trust at Work Özel Raporu | Kurum içi güven uçurumu ve şeffaflık
+3 | Kurumsal Araştırma | McKinsey & Company Organizational Health Index (OHI) | Örgütsel sağlık ve finansal getiri
+4 | İş Dünyası Arşivi | Great Place to Work & Harvard Business Review (HBR) | Yüksek güven kültürünün finansal gücü ve performans etkisi
+5 | Kurum İçi Kılavuz | AkademiX10 — Güven Oluşturan Liderlik Kaynak Doküman | Beş sütun, ilk tepki yönetimi ve güven onarımı

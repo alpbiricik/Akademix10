@@ -1,0 +1,29 @@
+
+> web@0.1.0 dev
+> next dev -p 3000
+
+▲ Next.js 16.3.0 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.1.6:3000
+- Environments: .env.local
+✓ Ready in 1001ms
+✓ Running next.config.ts took 69ms
+
+ GET /learner/sessions/latest-report/report 200 in 2.3s (next.js: 1852ms, application-code: 400ms)
+ GET /learner/sessions/bfb64484-7828-46f8-bbc2-10d0e5a5f5f7/report 200 in 2.2s (next.js: 1839ms, application-code: 409ms)
+ GET /learner/sessions/latest-report/report 200 in 102ms (next.js: 40ms, application-code: 62ms)
+ GET /learner/sessions/latest-report/report 200 in 147ms (next.js: 32ms, application-code: 115ms)
+ GET /learner/trainings 200 in 241ms (next.js: 170ms, application-code: 71ms)
+ GET /login 200 in 221ms (next.js: 146ms, application-code: 75ms)
+ GET /learner/dashboard 200 in 233ms (next.js: 164ms, application-code: 69ms)
+ GET /learner/trainings 200 in 41ms (next.js: 11ms, application-code: 29ms)
+ GET /learner/session/bfb64484-7828-46f8-bbc2-10d0e5a5f5f7 200 in 6.2s (next.js: 6.2s, application-code: 48ms)
+ GET /learner/session/422632e9-f7bf-40cd-995a-7397f57169d8 200 in 59ms (next.js: 19ms, application-code: 39ms)
+ GET /learner/dashboard 200 in 49ms (next.js: 17ms, application-code: 32ms)
+ GET /login 200 in 49ms (next.js: 12ms, application-code: 37ms)
+ GET /platform/dashboard 200 in 1200ms (next.js: 1134ms, application-code: 66ms)
+ GET /platform/assignments 200 in 873ms (next.js: 759ms, application-code: 114ms)
+ GET /platform/templates 200 in 548ms (next.js: 505ms, application-code: 43ms)
+ GET /platform/templates 200 in 55ms (next.js: 25ms, application-code: 30ms)
+ GET /platform/assignments 200 in 48ms (next.js: 13ms, application-code: 35ms)
+ GET /platform/templates 200 in 49ms (next.js: 14ms, application-code: 36ms)

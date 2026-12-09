@@ -1,0 +1,103 @@
+# 2-GÜVEN OLUŞTURAN LİDERLİK MODÜL AKIŞ 2409.docx
+
+## PARAGRAPHS
+P001 [Normal] MODÜL 2 — GÜVEN OLUŞTURAN LİDERLİK
+P002 [Heading 3] Güven Oluşturan Liderlik
+P003 [Normal (Web)] Modül 2 video 1 /Açılış-Tanışma videosu
+P004 [Normal (Web)] Tanışma AI
+P005 [Normal (Web)] Benimle ismini paylaşabilir misin?
+P006 [Normal (Web)] Katılımcı: kendi yanıtını verir.
+P007 [Normal (Web)] Bu eğitimden beklentilerin nedir?
+P008 [Normal (Web)] Katılımcı: kendi yanıtını verir.
+P009 [Normal (Web)] Modül 2 video 2
+P010 [Normal (Web)] AI: Güven oluşturan lider dediğimizde senin aklına gelen ilk şey nedir?
+P011 [Normal (Web)] Katılımcı: kendi yanıtını verir.
+P012 [Normal (Web)] AI: Peki, bir liderin bu davranışı gerçekten gösterdiğini sana ne hissettirir ya da nasıl anlarsın?
+P013 [Normal (Web)] Katılımcı: kendi yanıtını verir.
+P014 [Normal (Web)] AI: Peki, kendi liderliğini düşündüğünde, bunların ne kadarını zaten yaptığını düşünüyorsun?
+P015 [Normal (Web)] Katılımcı: kendi yanıtını verir.
+P016 [Normal (Web)] Modül 2 video 3
+P017 [Normal (Web)] AI: Şimdi anlattıklarımızı kendi liderlik deneyimin üzerinden düşünelim. Bir çalışanının sana güvenmesini sağlayan davranışlarından hangisinin güçlü olduğunu düşünüyorsun?
+P018 [Normal (Web)] KATILIMCI: YANIT VERİR
+P019 [Normal (Web)] AI: Peki, güven açısından geliştirmek istediğin bir davranışın varsa, bu hangisi?
+P020 [Normal (Web)] KATILIMCI: YANIT VERİR
+P021 [Normal (Web)] AI: Bu davranışı değiştirdiğinde, çalışanlarının seninle iletişiminde neyin farklılaşmasını bekliyorsun?
+P022 [Normal (Web)] KATILIMCI: YANIT VERİR
+P023 [Normal (Web)] Modül 2 video 4
+P024 [Normal (Web)] AI: Bir kararın sonucunu adil bulmasan bile, o karara güvenmeni sağlayabilecek ne olabilir?
+P025 [Normal (Web)] KATILIMCI: YANIT VERİR
+P026 [Normal (Web)] AI: Peki bunun tersini düşünelim. Bir kararın kendisinden çok, nasıl alındığı hangi durumda güvenini zedeleyebilir?
+P027 [Normal (Web)] KATILIMCI: YANIT VERİR
+P028 [Normal (Web)] Modül 2 video 5
+P029 [Normal (Web)] AI: Şimdi kendini bir toplantıda düşün. Bir çalışan, üzerinde çalıştığın bir karara açıkça katılmadığını söylüyor.Ne yaparsın?
+P030 [Normal (Web)] Katılımcı: Kendi yanıtını verir.
+P031 [Normal (Web)] AI: Peki, verdiğin bu tepkinin çalışan tarafından nasıl yorumlanabileceğini düşünüyorsun?
+P032 [Normal (Web)] Katılımcı: Kendi yanıtını verir.
+P033 [Normal (Web)] AI: Sence bu tepki, çalışanın bir sonraki toplantıda fikrini daha rahat söylemesine mi, yoksa daha temkinli davranmasına mı yol açar? Neden?
+P034 [Normal (Web)] Katılımcı: Kendi yanıtını verir.
+P035 [Normal (Web)] Modül 2 video 6
+P036 [Normal (Web)] AI: Buraya kadar konuştuklarımızı düşündüğünde, senin için en önemli üç noktayı benimle paylaşır mısın?
+P037 [Normal (Web)] KATILIMCI: YANIT VERİR
+P038 [Normal (Web)] AI: Peki, kendi liderliğini düşündüğünde, bu davranışlardan hangilerinin sende güçlü olduğunu düşünüyorsun?
+P039 [Normal (Web)] KATILIMCI: Yanıt verir.
+P040 [Normal (Web)] AI: Peki, güven oluşturmak açısından değiştirmek veya güçlendirmek istediğin tek bir davranış seçsen, bu ne olurdu?
+P041 [Normal (Web)] KATILIMCI: YANIT VERİR
+P042 [Normal (Web)] AI: Bunu değiştirdiğini nereden anlayacaksın? Çalışanlarının davranışında ya da seninle iletişiminde neyin farklılaştığını görmeyi beklersin?
+P043 [Normal (Web)] KATILIMCI: YANIT VERİR
+P044 [Normal (Web)] İnsanlar bizimle çalışırken bunu deneyimliyor mu? Bizim asıl sorumuz demiştik.
+P045 [Normal (Web)] Modül 2 video 7
+P046 [Normal (Web)] EKRANDA AŞAĞIDAKİ ŞIKLAR OLACAK VE KATILIMCININ KENDİ SEÇİMİ NE İSE O VİDEO İLE DEVAM EDECEK. Modül 2 video 7 VİDEO ESNASINDA GÖSTERİLECEK.
+P047 [Normal (Web)] A) “Nasıl böyle bir hata yaptın? Göndermeden önce kontrol etmen gerekmiyor muydu?” derim.
+P048 [Normal (Web)] B) Önce hatanın etkisini anlamaya çalışır, ardından nasıl düzeltebileceğimizi değerlendiririm.
+P049 [Normal (Web)] C) “Tamam, ben hallederim. Sen bundan sonra daha dikkatli ol.” derim.
+P050 [Normal (Web)] D) Önce neden hata yaptığını sorar, kimin sorumlu olduğunu netleştiririm.
+P051 [Normal (Web)] Modül 2 video 7/ A SEÇİLDİĞİNDE AÇILACAK VİDEO
+P052 [Normal (Web)] Modül 2 video 7/ B SEÇİLDİĞİNDE AÇILACAK VİDEO
+P053 [Normal (Web)] Modül 2 video 7/ C SEÇİLDİĞİNDE AÇILACAK VİDEO
+P054 [Normal (Web)] Modül 2 video 7/ D SEÇİLDİĞİNDE AÇILACAK VİDEO
+P055 [Normal (Web)] Modül 2 video 8
+P056 [Normal (Web)] Modül 2 video 8 VİDEOSUNDA KONUŞMA İLE PARALEL EKRANDA BU ŞIKLAR GÖSTERİLECEK VE BİRİNİ SEÇMESİ İSTENECEK.
+P057 [Normal (Web)] A) İki saat boyunca neden beklediği.
+P058 [Normal (Web)] B) Hatanın müşteriye maliyetinin ne olacağı.
+P059 [Normal (Web)] C) Bana söylemeye neden çekindiği.
+P060 [Normal (Web)] D) Raporun kim tarafından kontrol edilmesi gerektiği.
+P061 [Normal (Web)] SEÇİLEN ŞIK GERİ BİLDİRİM AŞAMASINDA DEĞERLENDİRMEDE KULLANILACAK BİR VERİ OLARAK ALINMIŞ OLACAK. YANITI VİDEO AKIŞINI KESMEYECEK Modül 2 video 8 SUNDA ANLATIM DEVAM EDECEK.
+P062 [Normal (Web)] KATILIMCIYA VİDEO BİTİMİNDE BİR SORU SORUYORUZ, YANITI SORDUĞUMUZ SORUYA İSTİNADEN VERMESİNİ İSTİYORUZ. SORUMUZ 1 NUMARALI DOSYAMIZDA YAZIYOR.
+P063 [Normal (Web)] [Serbest yanıt]
+P064 [Normal (Web)] [AI yanıtı şu boyutlarda değerlendirir: yargılama/suçlama, güven alanı oluşturma, sorumluluğu yok sayma, merak/anlama, çözüm odağı.Aşağıdaki çerçevede yanıtları verir.]
+P065 [Normal (Web)] Örneğin katılımcı:
+P066 [Normal (Web)] “Benden çekinmene gerek yok, neden böyle hissettin?”
+P067 [Normal (Web)] gibi bir yanıt verirse:
+P068 [Normal (Web)] “Önce güven ilişkisini anlamaya yöneldin. Bu güçlü bir başlangıç. Burada dikkat edeceğimiz nokta, Ece'nin cevabını savunmaya geçmeden gerçekten duyabilmek. Dinleme konusunu ilerleyen bölümde ayrıca çalışacağız.”
+P069 [Normal (Web)] Katılımcı:
+P070 [Normal (Web)] “Önce şu problemi çözelim, sonra bunun hesabını konuşuruz.”
+P071 [Normal (Web)] derse:
+P072 [Normal (Web)] “Sonucu hızla güvence altına almaya çalışıyorsun. Ancak ‘hesabını konuşuruz’ ifadesinin Ece üzerinde yaratabileceği etkiyi de düşünmeni isterim. Hata elbette ele alınmalı; fakat kullandığımız dil, bir sonraki hatanın bize ne kadar erken ulaşacağını etkileyebilir.”
+P073 [Normal (Web)] Katılımcı:
+P074 [Normal (Web)] “Sorun değil, herkes hata yapar.”
+P075 [Normal (Web)] derse:
+P076 [Normal (Web)] “Ece'nin kendisini güvende hissetmesini sağlamaya çalışıyorsun. Ancak hatanın etkisini tamamen küçültmemeye dikkat etmek gerekiyor. Psikolojik güven, hataları önemsizleştirmek değil; hataların açıkça konuşulabildiği ve onlardan öğrenilebildiği bir ortam yaratmaktır.”
+P077 [Normal (Web)] Modül 2 video 9
+P078 [Normal (Web)] KATILIMCIYA VİDEO BİTİMİNDE BİR SORU SORUYORUZ, YANITI SORDUĞUMUZ SORUYA İSTİNADEN VERMESİNİ İSTİYORUZ. SORUMUZ 1 NUMARALI DOSYAMIZDA YAZIYOR.
+P080 [Normal (Web)] [Serbest yanıt / kısa öz değerlendirme] söylediği sadece kaydedilecek. Yani ait bir yanıt vermeyecek şimdilik.
+P081 [Normal (Web)] Modül 2 video 10
+P082 [Heading 2] Geri Bildirim ve Gelişim Ödevi
+P083 [Normal (Web)] AI: Şimdiye kadar verdiğin yanıtları ve simülasyondaki yaklaşımını birlikte değerlendirdim.
+P084 [Normal (Web)] Güven oluşturan liderlik açısından güçlü olduğun noktalar:
+P085 [Normal (Web)] [AI'nın belirlediği güçlü yön]
+P086 [Normal (Web)] Bunun yanında, özellikle geliştirmeni önerdiğim iki alan var:
+P087 [Normal (Web)] [Gelişim alanı 1] [Gelişim alanı 2]
+P088 [Normal (Web)] Şimdi bunları günlük iş hayatında nasıl geliştirebileceğine bakalım.
+P089 [Normal (Web)] AI: İlk gelişim alanın olan [alan] için yarın itibarıyla hangi davranışını farklı yapacaksın?
+P090 [Normal (Web)] KATILIMCI: Yanıt verir.
+P091 [Normal (Web)] AI: Peki bunu yaptığında geliştiğini nereden anlayacaksın? Kendinde ya da çalışanlarının davranışında neyin değişmesini beklersin?
+P092 [Normal (Web)] KATILIMCI: Yanıt verir.
+P093 [Normal (Web)] AI: İkinci gelişim alanın olan [alan] için de aynı şeyi düşünelim. Yarın hangi davranışı uygulamaya başlayabilirsin?
+P094 [Normal (Web)] KATILIMCI: Yanıt verir.
+P095 [Normal (Web)] AI: Ve bunu uyguladığında, doğru yönde ilerlediğini sana gösterecek işaret ne olur?
+P096 [Normal (Web)] KATILIMCI: Yanıt verir.
+P097 [Normal (Web)] AI: Güzel. O zaman gelişim ödevin net:
+P098 [Normal (Web)] Yarın itibarıyla bu iki davranıştan en az birini gerçek bir iş durumunda bilinçli olarak uygula ve gün sonunda kendine şu iki soruyu sor:
+P099 [Normal (Web)] “Ne yaptım?”
+P100 [Normal (Web)] “Bunun etkisini nerede gördüm?”
+P101 [Normal (Web)] Modül 2 video 11

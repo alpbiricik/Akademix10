@@ -1,6 +1,12 @@
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, AudioLines, MessageCircle, Scale, Users } from "lucide-react";
+import type { Metadata } from "next";
+import { ArrowDown, ArrowUpRight, AudioLines, MessageCircle, Plus, Scale, Users } from "lucide-react";
 import { LandingFilm } from "@/components/layout/landing-film";
+
+export const metadata: Metadata = {
+  title: "AkademiX10 | Kurumsal Eğitim, Danışmanlık ve Yapay Zekâ ile Prova",
+  description: "Kuruma özel liderlik eğitimleri, danışmanlık ve gerçek iş konuşmalarını prova edebileceğiniz AkademX10 eğitim platformu.",
+};
 
 const conversationExamples = [
   {
@@ -29,6 +35,57 @@ const learningJourney = [
   ["Bir alışkanlık belirle", "Rapordaki geri bildirimden küçük bir davranış seçersin. Örneğin çözüm önermeden önce karşı tarafın ihtiyacını sorarsın."],
 ];
 
+const trainingAreas = [
+  {
+    title: "Liderlik ve yönetim",
+    topics: ["Yeni nesil liderlik", "Yönetici gelişimi", "Koçluk yaklaşımıyla liderlik", "Değişim liderliği", "Çok kuşaklı ekip yönetimi"],
+  },
+  {
+    title: "İş birliği ve kurum kültürü",
+    topics: ["İşin Sahibi Programı", "Geri bildirim kültürü ve zor konuşmalar", "Takımdaşlık ve güven", "Çatışma yönetimi ve müzakere", "Psikolojik güvenlik"],
+  },
+  {
+    title: "Profesyonel gelişim",
+    topics: ["Profesyonel Hayata İlk Adım", "Öğrenme çevikliği", "Karar verme ve problem çözme", "Duygusal dayanıklılık ve sürdürülebilir performans"],
+  },
+  {
+    title: "Yapay zekâ çağında insan becerileri",
+    topics: ["Eleştirel düşünme ve muhakeme", "İş birliği", "Etik karar verme"],
+  },
+  {
+    title: "Satış ve müşteri deneyimi",
+    topics: ["Danışman satış yaklaşımı", "Satışta hikâyeleştirme", "Müşteri deneyimi", "Telefonda iletişim ve satış"],
+  },
+];
+
+const consultingServices = [
+  {
+    title: "Bireysel danışmanlık ve mentörlük",
+    description: "Kendi gelişimine yatırım yapmak isteyen profesyoneller için kişiye özel programlar ve bire bir mentörlük.",
+  },
+  {
+    title: "Müşteri deneyimi ve operasyon",
+    description: "Müşteri hizmetlerinde ekipleri ve iş süreçlerini birlikte ele alan uçtan uca danışmanlık.",
+  },
+  {
+    title: "İşe alım ve işe başlangıç",
+    description: "İhtiyaç analizinden aday değerlendirmesine, mülakattan yerleştirmeye uzanan işe alım desteği. İlk işine yerleştirilen adaylar için bir günlük başlangıç eğitimi ve üç saatlik mentörlük desteği.",
+  },
+];
+
+const trainers = [
+  {
+    name: "Nilay Ekin",
+    expertise: "Müşteri deneyimi ve ekip gelişimi",
+    bio: "Hacettepe Üniversitesi Psikoloji Bölümü mezunu. Yaratıcı drama ve tiyatro deneyimini, 25 yılı aşkın kurumsal kariyerinde edindiği ekip yönetimi, satış operasyonları ve çalışan gelişimi tecrübesiyle birleştiriyor.",
+  },
+  {
+    name: "Derya Yılmaz Ökmen",
+    expertise: "Liderlik, operasyon ve koçluk",
+    bio: "İstanbul Üniversitesi Jeofizik Mühendisliği Bölümü mezunu. Kurumsal kariyeri 25 yılı aşıyor. Yöneticilik deneyimini ve International Coaching Academy’de aldığı profesyonel koçluk eğitimini liderlik ve kurumsal dönüşüm çalışmalarına taşıyor.",
+  },
+];
+
 export default function HomePage() {
   return (
     <main id="baslangic" className="film-home" lang="tr">
@@ -36,7 +93,9 @@ export default function HomePage() {
         <a href="#baslangic" className="signal-brand"><AudioLines aria-hidden="true" /> AkademX10</a>
         <nav aria-label="Site menüsü">
           <a href="#deneyim" className="film-nav-intro">Deneyim</a>
-          <a href="#kullanim" className="film-nav-intro">Kullanım alanları</a>
+          <a href="#egitimler" className="film-nav-programs">Eğitimler</a>
+          <a href="#hakkimizda" className="film-nav-intro">Hakkımızda</a>
+          <a href="#iletisim" className="film-nav-contact">İletişim</a>
           <Link href="/login" className="film-login">Giriş yap <ArrowUpRight size={17} aria-hidden="true" /></Link>
         </nav>
       </header>
@@ -45,7 +104,7 @@ export default function HomePage() {
         <LandingFilm />
         <div className="film-script">
           <section className="film-opening" aria-labelledby="film-title">
-            <p className="film-eyebrow">Yapay zekâ ile iş hayatı provası</p>
+            <p className="film-eyebrow">AkademiX10 · Yapay zekâ ile iş hayatı provası</p>
             <h1 id="film-title"><span>Zor konuşmalar</span><em>prova ister.</em></h1>
             <p className="film-lead">Zor geri bildirimleri, ekip içi anlaşmazlıkları ve liderlik kararlarını gerçekçi senaryolarda prova et.</p>
             <a className="film-scroll" href="#gecis" aria-label="Deneyimi keşfet"><ArrowDown size={22} aria-hidden="true" /></a>
@@ -136,11 +195,83 @@ export default function HomePage() {
         </dl>
       </section>
 
-      <section className="film-invite film-content" aria-labelledby="film-invite-title">
-        <h2 id="film-invite-title">Bir sonraki konuşmana<br /> <em>hazırlan.</em></h2>
-        <Link href="/login" className="film-login">Çalışma alanına gir <ArrowUpRight size={19} aria-hidden="true" /></Link>
+      <section id="egitimler" className="film-programs film-content" aria-labelledby="film-programs-title">
+        <header className="film-section-heading">
+          <p className="film-eyebrow">AkademiX10 Eğitim Danışmanlık</p>
+          <h2 id="film-programs-title">Ekibinize özel eğitimler.</h2>
+          <p>Yöneticiler, satış ekipleri ve iş hayatına yeni başlayan çalışanlar için kurumunuzun gelişim hedeflerine göre programlar tasarlıyoruz.</p>
+          <a className="film-text-link" href="#iletisim">Eğitim ihtiyaçlarınızı konuşalım <ArrowUpRight size={17} aria-hidden="true" /></a>
+        </header>
+        <div className="film-program-list">
+          {trainingAreas.map(({ title, topics }) => (
+            <details key={title} name="egitim-alanlari">
+              <summary>{title}<Plus size={22} strokeWidth={1.5} aria-hidden="true" /></summary>
+              <ul>
+                {topics.map((topic) => <li key={topic}>{topic}</li>)}
+              </ul>
+            </details>
+          ))}
+        </div>
       </section>
-      <footer className="film-footer"><a href="#baslangic" className="signal-brand"><AudioLines aria-hidden="true" /> AkademX10</a><span>Kurumsal öğrenme ve gelişim</span></footer>
+
+      <section className="film-teams film-content" aria-labelledby="film-services-title">
+        <header className="film-section-heading">
+          <p className="film-eyebrow">Danışmanlık ve mentörlük</p>
+          <h2 id="film-services-title">Gelişimi işe taşıyın.</h2>
+        </header>
+        <dl>
+          {consultingServices.map(({ title, description }) => (
+            <div key={title}><dt>{title}</dt><dd>{description}</dd></div>
+          ))}
+        </dl>
+      </section>
+
+      <section id="hakkimizda" className="film-company film-content" aria-labelledby="film-company-title">
+        <header className="film-section-heading">
+          <p className="film-eyebrow">Hakkımızda</p>
+          <h2 id="film-company-title">Sahadan gelen deneyim.</h2>
+          <p>AkademiX10’u, 25 yılı aşkın kurumsal deneyime sahip, ekip yönetmiş ve dönüşüm süreçlerine liderlik etmiş profesyoneller kurdu. Yönetim tecrübemizi uygulamalı eğitime taşıyor, kurumlara günlük işte karşılığı olan davranışlar kazandırmaya odaklanıyoruz.</p>
+          <a className="film-text-link" href="https://www.youtube.com/watch?v=Kf9rVTf7wY0">Tanıtım videosu <ArrowUpRight size={17} aria-hidden="true" /></a>
+        </header>
+        <div className="film-trainers">
+          <h3>Eğitmenlerimiz</h3>
+          {trainers.map(({ name, expertise, bio }) => (
+            <article key={name}>
+              <p className="film-eyebrow">{expertise}</p>
+              <h4>{name}</h4>
+              <p>{bio}</p>
+            </article>
+          ))}
+        </div>
+        <aside className="film-initiative" aria-labelledby="film-initiative-title">
+          <h3 id="film-initiative-title">Girişimcileri destekliyoruz.</h3>
+          <p>Sosyal sorumluluk çalışmalarımız kapsamında büyüme yolculuğunun başındaki girişimcilerle liderlik, ekip gelişimi ve kurumsallaşma deneyimimizi paylaşıyoruz.</p>
+        </aside>
+      </section>
+
+      <section id="iletisim" className="film-invite film-content" aria-labelledby="film-invite-title">
+        <h2 id="film-invite-title">Ekibiniz için<br /> <em>birlikte planlayalım.</em></h2>
+        <p>AkademiX10 Eğitim Danışmanlık · Ataşehir, İstanbul</p>
+        <div className="film-contact-links">
+          <a className="film-login" href="mailto:info@akademix10.com">E-posta gönder <ArrowUpRight size={17} aria-hidden="true" /></a>
+          <a className="film-text-link" href="tel:+905396590223">0539 659 02 23</a>
+          <a className="film-text-link" href="https://wa.me/905396590223">WhatsApp <ArrowUpRight size={17} aria-hidden="true" /></a>
+        </div>
+        <div className="film-workspace">
+          <p>Size atanmış bir eğitim mi var?</p>
+          <Link href="/login" className="film-text-link">Çalışma alanına gir <ArrowUpRight size={17} aria-hidden="true" /></Link>
+        </div>
+      </section>
+
+      <footer className="film-footer">
+        <a href="#baslangic" className="signal-brand"><AudioLines aria-hidden="true" /> AkademX10</a>
+        <nav aria-label="Alt menü">
+          <a href="#kullanim">Örnek konuşmalar</a>
+          <a href="#egitimler">Eğitimler</a>
+          <a href="#hakkimizda">Hakkımızda</a>
+          <a href="#iletisim">İletişim</a>
+        </nav>
+      </footer>
     </main>
   );
 }
